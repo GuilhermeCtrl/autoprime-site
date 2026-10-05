@@ -228,7 +228,7 @@
       <div class="pp-actions">
         <button type="button" class="df-btn df-btn-primary" data-act="save">Salvar proposta</button>
         <button type="button" class="df-btn" data-act="whatsapp">Enviar pelo WhatsApp</button>
-        <button type="button" class="df-btn" data-act="pdf">Gerar PDF / Imprimir</button>
+        <button type="button" class="df-btn" data-act="pdf" ${state.proposal ? "" : 'disabled title="Salve a proposta para gerar o PDF"'}>Gerar PDF / Imprimir</button>
       </div>
       <div class="pp-msg" id="ppMsg" role="status"></div>`;
     updateTotals();
@@ -259,7 +259,8 @@
   }
   function setBusy(b) {
     state.busy = b;
-    document.querySelectorAll("#dfProposalPanel .pp-actions .df-btn").forEach((btn) => (btn.disabled = b));
+    document.querySelectorAll("#dfProposalPanel .pp-actions .df-btn").forEach((btn) =>
+      (btn.disabled = b || (btn.dataset.act === "pdf" && !state.proposal)));
   }
 
   /* ---------------- validação / salvar ---------------- */
@@ -389,71 +390,89 @@
   }
 
   /* ---------------- PDF / impressão ---------------- */
+  /** Documento A4 montado SOMENTE com a proposta salva (state.proposal = linha do banco
+      com seus itens). Subtotais e total vêm do banco — o PDF não recalcula nada. */
   function buildPrintHtml() {
-    const t = state.ticket, p = state.proposal, c = calc();
-    const parts = state.items.filter((i) => i.type === "part");
-    const labor = state.items.filter((i) => i.type === "labor");
-    const date = new Date(p.created_at).toLocaleDateString("pt-BR");
-    const kv = (k, v) => (v ? `<div><b>${k}:</b> ${esc(v)}</div>` : "");
-    const reported = [(t.sintomas || []).join(", "), t.descricao].filter(Boolean).join(" — ");
-    const partRows = parts.map((it) => {
-      const u = parseCents(it.unit), q = parseQty(it.qty);
-      return `<tr><td>${esc(it.description.trim())}</td><td class="n">${esc(qtyLabel(it))}</td><td class="n">${fmtBRL(u)}</td><td class="n">${fmtBRL(lineCents(q, u))}</td></tr>`;
-    }).join("");
-    const laborRows = labor.map((it) =>
-      `<tr><td>${esc(it.description.trim())}</td><td class="n">${fmtBRL(parseCents(it.unit))}</td></tr>`).join("");
+    const t = state.ticket, p = state.proposal;
+    const items = (p.proposal_items || []).slice().sort((x, y) => x.position - y.position);
+    const parts = items.filter((i) => i.type === "part");
+    const labor = items.filter((i) => i.type === "labor");
+    const date = new Date(p.created_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+    const number = proposalNumber(p);
+    const kv = (k, v) => (v ? `<div class="kv"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>` : "");
+    const symptoms = (t.sintomas || []).filter(Boolean).join(", ");
+    const desc = (t.descricao || "").trim();
+    const partRows = parts.map((i) =>
+      `<tr><td>${esc(i.description)}</td><td class="n">${esc(qtyToInput(i.quantity))}</td><td class="n">${fmtBRL(i.unit_price_cents)}</td><td class="n">${fmtBRL(i.line_total_cents)}</td></tr>`).join("");
+    const laborRows = labor.map((i) =>
+      `<tr><td>${esc(i.description)}</td><td class="n">${fmtBRL(i.line_total_cents)}</td></tr>`).join("");
+    const fileName = `Proposta ${number} - ${String(t.nome || "").trim()}`;
     return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
-<title>Proposta ${esc(proposalNumber(p))} — ${esc(PROPOSAL_BRAND.name)}</title>
+<title>${esc(fileName)}</title>
 <style>
-@page{size:A4;margin:14mm}
+@page{size:A4;margin:12mm 14mm}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#111;line-height:1.45}
-.bar{background:#f1f3f5;border-bottom:1px solid #d9dde1;padding:10px 14mm;display:flex;gap:10px;align-items:center;justify-content:space-between}
-.bar button{background:#2f6fed;color:#fff;border:0;border-radius:4px;padding:9px 16px;font-size:13px;cursor:pointer}
-.bar span{color:#555;font-size:12px}
-.doc{max-width:182mm;margin:0 auto;padding:8mm 0}
-.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:14px}
-.brand{font-size:22px;font-weight:700;letter-spacing:.04em}
-.title{font-size:15px;font-weight:700;letter-spacing:.06em}
-.meta{text-align:right;font-size:12px}
-h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#555;border-bottom:1px solid #ccc;padding-bottom:3px;margin:16px 0 8px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+html{-webkit-print-color-adjust:economy}
+body{margin:0;background:#e9ebee;font-family:Arial,Helvetica,sans-serif;font-size:10pt;line-height:1.4;color:#000}
+.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #c9ced4;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:13px;color:#444}
+.bar button{background:#1d4ed8;color:#fff;border:0;border-radius:4px;padding:9px 16px;font-size:13px;cursor:pointer}
+.doc{width:210mm;max-width:100%;margin:14px auto;background:#fff;padding:12mm 14mm;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
+.brand{font-size:19pt;font-weight:700;letter-spacing:.08em;line-height:1.1}
+.title{font-size:11pt;font-weight:700;letter-spacing:.1em;margin-top:4px}
+.meta{text-align:right;font-size:10pt;line-height:1.55}
+.meta b{font-weight:700}
+h2{font-size:8.5pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #000;padding-bottom:2px;margin:13px 0 6px;break-after:avoid;page-break-after:avoid}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.cols h2{margin-top:0}
+.kv{display:flex;gap:6px;padding:1px 0}
+.kv .k{min-width:31mm;color:#333}
+.kv .v{font-weight:600;overflow-wrap:anywhere}
+.report{overflow-wrap:anywhere;white-space:pre-wrap}
 table{width:100%;border-collapse:collapse}
-th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#555;text-align:left;border-bottom:1px solid #999;padding:4px 6px}
-td{padding:5px 6px;border-bottom:1px solid #e3e5e8;vertical-align:top}
-.n{text-align:right;white-space:nowrap}
+thead{display:table-header-group}
+th{font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em;text-align:left;border-bottom:1px solid #000;padding:3px 6px}
+td{padding:4px 6px;border-bottom:1px solid #bbb;vertical-align:top;overflow-wrap:anywhere}
+tr{break-inside:avoid;page-break-inside:avoid}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 th.n{text-align:right}
-.sum{width:260px;margin:14px 0 0 auto}
-.sum div{display:flex;justify-content:space-between;padding:3px 0}
-.sum .total{border-top:2px solid #111;margin-top:4px;padding-top:6px;font-size:15px;font-weight:700}
-.notes{white-space:pre-wrap}
-.foot{margin-top:22px;padding-top:8px;border-top:1px solid #ccc;text-align:center;color:#666;font-size:11px}
-tr,.sum{page-break-inside:avoid}
-@media print{.bar{display:none}.doc{padding:0}}
+td.sub-l{text-align:right;font-weight:700;border-bottom:0;padding-top:6px}
+td.sub-v{font-weight:700;border-bottom:0;padding-top:6px}
+.sum{width:78mm;margin:12px 0 0 auto;border:1px solid #000;padding:6px 10px;break-inside:avoid;page-break-inside:avoid}
+.sum div{display:flex;justify-content:space-between;padding:2px 0;font-variant-numeric:tabular-nums}
+.sum .total{border-top:2px solid #000;margin-top:5px;padding-top:6px;font-size:12pt;font-weight:700}
+.notes{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
+.foot{margin-top:16px;padding-top:6px;border-top:1px solid #000;text-align:center;font-size:8.5pt;letter-spacing:.12em}
+@media print{
+  body{background:#fff}
+  .bar{display:none}
+  .doc{width:auto;margin:0;padding:0;box-shadow:none}
+}
 </style></head><body>
-<div class="bar"><span>Use “Imprimir” e escolha “Salvar como PDF” para gerar o arquivo.</span><button onclick="window.print()">Imprimir / Salvar PDF</button></div>
+<div class="bar"><span>Escolha “Salvar como PDF” ou uma impressora na janela de impressão.</span><button type="button" onclick="window.print()">Imprimir / Salvar PDF</button></div>
 <div class="doc">
   <div class="top">
     <div><div class="brand">${esc(PROPOSAL_BRAND.name.toUpperCase())}</div><div class="title">PROPOSTA DE MANUTENÇÃO</div></div>
-    <div class="meta"><div><b>Proposta nº:</b> ${esc(proposalNumber(p))}</div><div><b>Data:</b> ${date}</div></div>
+    <div class="meta"><div><b>Proposta nº:</b> ${esc(number)}</div><div><b>Data:</b> ${esc(date)}</div></div>
   </div>
   <div class="cols">
-    <div><h2>Cliente</h2>${kv("Nome", t.nome)}${kv("Telefone", t.telefone)}</div>
-    <div><h2>Veículo</h2>${kv("Marca", t.marca)}${kv("Modelo", t.modelo)}${kv("Ano", t.ano)}${kv("Quilometragem", t.quilometragem)}</div>
+    <div><h2>Cliente</h2>${kv("Nome", t.nome)}${kv("Telefone", t.telefone)}${kv("E-mail", t.email)}</div>
+    <div><h2>Veículo</h2>${kv("Marca", t.marca)}${kv("Modelo", t.modelo)}${kv("Ano", t.ano)}${kv("Motor", t.motor)}${kv("Câmbio", t.cambio)}${kv("Quilometragem", t.quilometragem)}</div>
   </div>
-  ${reported ? `<h2>Problema relatado</h2><div>${esc(reported)}</div>` : ""}
-  ${parts.length ? `<h2>Peças</h2><table><thead><tr><th>Descrição</th><th class="n">Qtd.</th><th class="n">Valor un.</th><th class="n">Total</th></tr></thead><tbody>${partRows}</tbody></table>` : ""}
-  ${labor.length ? `<h2>Mão de obra</h2><table><thead><tr><th>Serviço</th><th class="n">Valor</th></tr></thead><tbody>${laborRows}</tbody></table>` : ""}
-  <h2>Resumo</h2>
+  ${symptoms || desc ? `<h2>Problema relatado</h2><div class="report">${symptoms ? `<b>Sintomas:</b> ${esc(symptoms)}` : ""}${symptoms && desc ? "\n" : ""}${esc(desc)}</div>` : ""}
+  ${parts.length ? `<h2>Peças</h2><table><thead><tr><th>Descrição</th><th class="n">Qtd.</th><th class="n">Valor un.</th><th class="n">Total</th></tr></thead><tbody>${partRows}<tr><td colspan="3" class="sub-l">Subtotal de peças</td><td class="n sub-v">${fmtBRL(p.parts_subtotal_cents)}</td></tr></tbody></table>` : ""}
+  ${labor.length ? `<h2>Mão de obra</h2><table><thead><tr><th>Serviço</th><th class="n">Valor</th></tr></thead><tbody>${laborRows}<tr><td class="sub-l">Subtotal de mão de obra</td><td class="n sub-v">${fmtBRL(p.labor_subtotal_cents)}</td></tr></tbody></table>` : ""}
   <div class="sum">
-    <div><span>Subtotal peças</span><span>${fmtBRL(c.parts)}</span></div>
-    <div><span>Mão de obra</span><span>${fmtBRL(c.labor)}</span></div>
-    ${c.disc > 0 ? `<div><span>Desconto</span><span>− ${fmtBRL(c.disc)}</span></div>` : ""}
-    <div class="total"><span>TOTAL</span><span>${fmtBRL(c.total)}</span></div>
+    <div><span>Subtotal de peças</span><span>${fmtBRL(p.parts_subtotal_cents)}</span></div>
+    <div><span>Mão de obra</span><span>${fmtBRL(p.labor_subtotal_cents)}</span></div>
+    <div><span>Desconto</span><span>${p.discount_cents > 0 ? "− " : ""}${fmtBRL(p.discount_cents)}</span></div>
+    <div class="total"><span>TOTAL DA PROPOSTA</span><span>${fmtBRL(p.total_cents)}</span></div>
   </div>
-  ${state.notes.trim() ? `<h2>Observações</h2><div class="notes">${esc(state.notes.trim())}</div>` : ""}
+  ${(p.notes || "").trim() ? `<h2>Observações</h2><div class="notes">${esc(p.notes.trim())}</div>` : ""}
   <div class="foot">${esc(PROPOSAL_BRAND.name.toUpperCase())}</div>
-</div></body></html>`;
+</div>
+<script>window.addEventListener("load",function(){setTimeout(function(){try{window.print()}catch(e){}},400)});<\/script>
+</body></html>`;
   }
 
   async function openPrint() {
@@ -512,7 +531,7 @@ tr,.sum{page-break-inside:avoid}
       state.dirty = true; // força gravar o que está na tela
       ensureSaved().then((ok) => { setBusy(false); if (ok) setMsg("Proposta salva ✓", "ok"); else { state.dirty = true; updateDirty(); } });
     } else if (act === "whatsapp") sendWhatsApp();
-    else if (act === "pdf") openPrint();
+    else if (act === "pdf" && state.proposal) openPrint();
   }
 
   /* ---------------- montagem ---------------- */
