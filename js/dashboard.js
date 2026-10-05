@@ -4,7 +4,7 @@
 
 const STATUSES = window.AutoPrimeDB
   ? window.AutoPrimeDB.TICKET_STATUSES
-  : ["Novo", "Contato Feito", "Aguardando Veículo", "Em Diagnóstico", "Orçamento Enviado", "Em Serviço", "Finalizado"];
+  : ["Novo", "Contato Feito", "Aguardando Veículo", "Em Diagnóstico", "Proposta Enviada", "Em Serviço", "Finalizado"];
 
 /** Dados de demonstração — usados só quando o Supabase não está configurado. */
 const DEMO_TICKETS = [
@@ -12,7 +12,7 @@ const DEMO_TICKETS = [
   { id: "demo-2", nome: "Marcos Andrade", telefone: "(12) 98888-7777", email: "marcos@email.com", marca: "Chevrolet", modelo: "Onix", ano: "2019", motor: "1.0", cambio: "Manual", quilometragem: "62.000 km", sintomas: ["Freio fazendo barulho"], descricao: "Chiado ao frear em baixa velocidade.", urgencia: "agendar", status: "Contato Feito", created_at: new Date(Date.now() - 86400000).toISOString() },
   { id: "demo-3", nome: "Juliana Prado", telefone: "(11) 97777-6666", email: "", marca: "Honda", modelo: "Civic", ano: "2016", motor: "2.0", cambio: "CVT", quilometragem: "98.000 km", sintomas: ["Ar-condicionado não gela"], descricao: "Ar parou de gelar de uma hora para outra.", urgencia: "agendar", status: "Aguardando Veículo", created_at: new Date(Date.now() - 2 * 86400000).toISOString() },
   { id: "demo-4", nome: "Renato Souza", telefone: "(12) 96666-5555", email: "", marca: "Volkswagen", modelo: "Gol", ano: "2014", motor: "1.6", cambio: "Manual", quilometragem: "140.000 km", sintomas: ["Barulho na suspensão"], descricao: "Barulho ao passar em lombada, lado direito.", urgencia: "hoje", status: "Em Diagnóstico", created_at: new Date(Date.now() - 3 * 86400000).toISOString() },
-  { id: "demo-5", nome: "Camila Torres", telefone: "(11) 95555-4444", email: "camila@email.com", marca: "Toyota", modelo: "Corolla", ano: "2020", motor: "2.0", cambio: "CVT", quilometragem: "45.000 km", sintomas: ["Luz da injeção acesa"], descricao: "Luz acesa fixa há 3 dias, sem perda de desempenho perceptível.", urgencia: "agendar", status: "Orçamento Enviado", created_at: new Date(Date.now() - 4 * 86400000).toISOString() },
+  { id: "demo-5", nome: "Camila Torres", telefone: "(11) 95555-4444", email: "camila@email.com", marca: "Toyota", modelo: "Corolla", ano: "2020", motor: "2.0", cambio: "CVT", quilometragem: "45.000 km", sintomas: ["Luz da injeção acesa"], descricao: "Luz acesa fixa há 3 dias, sem perda de desempenho perceptível.", urgencia: "agendar", status: "Proposta Enviada", created_at: new Date(Date.now() - 4 * 86400000).toISOString() },
   { id: "demo-6", nome: "Eduardo Lima", telefone: "(12) 94444-3333", email: "", marca: "Fiat", modelo: "Argo", ano: "2018", motor: "1.3", cambio: "Manual", quilometragem: "80.000 km", sintomas: ["Revisão completa"], descricao: "Revisão antes de viagem longa.", urgencia: "agendar", status: "Em Serviço", created_at: new Date(Date.now() - 5 * 86400000).toISOString() },
   { id: "demo-7", nome: "Patrícia Nunes", telefone: "(11) 93333-2222", email: "", marca: "Hyundai", modelo: "HB20", ano: "2017", motor: "1.6", cambio: "Automático", quilometragem: "110.000 km", sintomas: ["Carro não liga"], descricao: "Carro não ligou hoje de manhã, só clique ao girar a chave.", urgencia: "emergencia", status: "Finalizado", created_at: new Date(Date.now() - 6 * 86400000).toISOString() }
 ];

@@ -1,688 +1,365 @@
-<!doctype html>
-<html lang="pt-BR"> 
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      AutoPrime Mecânica — Diagnóstico automotivo e orçamento pelo WhatsApp
-    </title>
-    <meta
-      name="description"
-      content="Descreva o problema do seu carro em poucos passos e receba o diagnóstico completo direto no WhatsApp da AutoPrime Mecânica. Atendimento rápido, transparente e especializado."
-    />
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoPrime Mecânica — Diagnóstico automotivo e orçamento pelo WhatsApp</title>
+<meta name="description" content="Descreva o problema do seu carro em poucos passos e receba o diagnóstico completo direto no WhatsApp da AutoPrime Mecânica. Atendimento rápido, transparente e especializado.">
 
-    <!-- Open Graph -->
-    <meta
-      property="og:title"
-      content="AutoPrime Mecânica — Seu carro em boas mãos"
-    />
-    <meta
-      property="og:description"
-      content="Diagnóstico inteligente: descreva o problema do veículo e envie tudo organizado para o WhatsApp da oficina em poucos cliques."
-    />
-    <meta property="og:type" content="website" />
+<!-- Open Graph -->
+<meta property="og:title" content="AutoPrime Mecânica — Seu carro em boas mãos">
+<meta property="og:description" content="Diagnóstico inteligente: descreva o problema do veículo e envie tudo organizado para o WhatsApp da oficina em poucos cliques.">
+<meta property="og:type" content="website">
 
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%230b0d10' stroke='%232f6fed' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3' fill='%232f6fed'/%3E%3C/svg%3E"
-    />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%230b0d10' stroke='%232f6fed' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3' fill='%232f6fed'/%3E%3C/svg%3E">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/style.css" />
-  </head>
-  <body>
-    <!-- ============ HEADER ============ -->
-    <header class="site-header">
-      <div class="container">
-        <a href="#top" class="brand">
-          <span class="brand-mark">AP</span>
-          <span>AutoPrime<small>MECÂNICA · DIAGNÓSTICO</small></span>
-        </a>
-        <nav class="nav-desktop">
-          <a href="#servicos">Serviços</a>
-          <a href="#diferenciais">Diferenciais</a>
-          <a href="#avaliacoes">Avaliações</a>
-          <a href="#galeria">Galeria</a>
-          <a href="diagnostico.html">Diagnóstico</a>
-          <a href="#faq">Dúvidas</a>
-        </nav>
-        <div class="header-cta">
-          <a href="#orcamento" class="btn btn-ghost">Solicitar orçamento</a>
-          <a
-            id="headerWhats"
-            href="#"
-            target="_blank"
-            rel="noopener"
-            class="btn btn-whatsapp"
-          >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8.9-.2.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.2.2-.4.1-.2 0-.3 0-.4-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2 1 2.4c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.1 1.5.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"
-              />
-            </svg>
-            WhatsApp
-          </a>
-        </div>
-        <button class="nav-toggle" id="navToggle" aria-label="Abrir menu">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
-      </div>
-    </header>
-    <div class="nav-mobile" id="navMobile">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div class="container">
+    <a href="#top" class="brand">
+      <span class="brand-mark">AP</span>
+      <span>AutoPrime<small>MECÂNICA · DIAGNÓSTICO</small></span>
+    </a>
+    <nav class="nav-desktop">
       <a href="#servicos">Serviços</a>
       <a href="#diferenciais">Diferenciais</a>
       <a href="#avaliacoes">Avaliações</a>
       <a href="#galeria">Galeria</a>
       <a href="diagnostico.html">Diagnóstico</a>
       <a href="#faq">Dúvidas</a>
-      <div class="nav-mobile-cta">
-        <a href="#orcamento" class="btn btn-ghost btn-block"
-          >Solicitar orçamento</a
-        >
-        <a
-          id="headerWhatsMobile"
-          href="#"
-          target="_blank"
-          rel="noopener"
-          class="btn btn-whatsapp btn-block"
-          >Falar no WhatsApp</a
-        >
+    </nav>
+    <div class="header-cta">
+      <a href="#orcamento" class="btn btn-ghost">Solicitar atendimento</a>
+      <a id="headerWhats" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8.9-.2.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.2.2-.4.1-.2 0-.3 0-.4-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2 1 2.4c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.1 1.5.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg>
+        WhatsApp
+      </a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+<div class="nav-mobile" id="navMobile">
+  <a href="#servicos">Serviços</a>
+  <a href="#diferenciais">Diferenciais</a>
+  <a href="#avaliacoes">Avaliações</a>
+  <a href="#galeria">Galeria</a>
+  <a href="diagnostico.html">Diagnóstico</a>
+  <a href="#faq">Dúvidas</a>
+  <div class="nav-mobile-cta">
+    <a href="#orcamento" class="btn btn-ghost btn-block">Solicitar atendimento</a>
+    <a id="headerWhatsMobile" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-block">Falar no WhatsApp</a>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="container">
+    <div class="hero-copy">
+      <div class="boot-lines" id="bootLines"></div>
+      <h1>Seu carro em<br>boas mãos.</h1>
+      <p class="lede">Descreva o que está acontecendo com o veículo em poucos passos. A AutoPrime monta o diagnóstico completo e chama você no WhatsApp — sem enrolação, sem visita às cegas.</p>
+      <div class="hero-actions">
+        <a href="#orcamento" class="btn btn-primary btn-lg">Solicitar atendimento</a>
+        <a id="heroWhats" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-lg">Falar no WhatsApp</a>
+      </div>
+      <div class="hero-trust">
+        <div><strong>18 min</strong>tempo médio de resposta</div>
+        <div><strong>4.9 / 5</strong>avaliação dos clientes</div>
+        <div><strong>12</strong>especialidades atendidas</div>
       </div>
     </div>
+    <div class="gauge-wrap">
+      <div class="gauge-readout r1">RPM<br><strong id="gRpm">—</strong></div>
+      <div class="gauge-readout r2">TEMP<br><strong id="gTemp">—</strong></div>
+      <div class="gauge-readout r3">VOLT<br><strong id="gVolt">—</strong></div>
+      <div class="gauge-readout r4">STATUS<br><strong style="color:var(--ok)">OK</strong></div>
+      <div class="gauge">
+        <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="210" cy="210" r="196" fill="none" stroke="#262b31" stroke-width="1"/>
+          <circle cx="210" cy="210" r="170" fill="none" stroke="#363d45" stroke-width="1"/>
+          <g id="gaugeTicks" stroke="#5b6570" stroke-width="1.4"></g>
+          <circle class="gauge-scan" cx="210" cy="210" r="150" fill="none" stroke="#2f6fed" stroke-width="2" stroke-dasharray="55 887" stroke-linecap="round"/>
+          <line class="gauge-needle" x1="210" y1="210" x2="210" y2="66" stroke="#2f6fed" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="210" cy="210" r="14" fill="#2f6fed" class="gauge-pulse"/>
+          <circle cx="210" cy="210" r="5" fill="#f2f3f5"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="top">
-      <div class="container">
-        <div class="hero-copy">
-          <div class="boot-lines" id="bootLines"></div>
-          <h1>Seu carro em<br />boas mãos.</h1>
-          <p class="lede">
-            Descreva o que está acontecendo com o veículo em poucos passos. A
-            AutoPrime monta o diagnóstico completo e chama você no WhatsApp —
-            sem enrolação, sem visita às cegas.
+<!-- ============ SERVIÇOS ============ -->
+<section class="section-pad on-graphite" id="servicos">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">AP-01 · SERVIÇOS</span>
+      <h2>Tudo o que seu carro precisa, num só lugar</h2>
+      <p>Toque em um serviço para ver o que está incluso. Se não souber qual se aplica ao seu caso, use o diagnóstico inteligente abaixo.</p>
+    </div>
+  </div>
+  <div class="container" style="padding:0;max-width:none;">
+    <div class="service-grid" id="serviceGrid">
+      <!-- injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIFERENCIAIS ============ -->
+<section class="section-pad on-light" id="diferenciais">
+  <div class="container">
+    <div class="section-head section-head--light reveal">
+      <span class="eyebrow">AP-02 · DIFERENCIAIS</span>
+      <h2>Por que os clientes voltam</h2>
+    </div>
+    <div class="diff-grid" id="diffGrid"></div>
+  </div>
+</section>
+
+<!-- ============ AVALIAÇÕES ============ -->
+<section class="section-pad on-graphite" id="avaliacoes">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">AP-03 · AVALIAÇÕES</span>
+      <h2>O que dizem sobre a AutoPrime</h2>
+    </div>
+  </div>
+  <div class="container" style="max-width:none;">
+    <div class="review-strip" id="reviewStrip"></div>
+  </div>
+</section>
+
+<!-- ============ GALERIA ============ -->
+<section class="section-pad on-light" id="galeria">
+  <div class="container">
+    <div class="section-head section-head--light reveal">
+      <span class="eyebrow">AP-04 · GALERIA</span>
+      <h2>Dentro da oficina</h2>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</section>
+
+<!-- ============ DIAGNÓSTICO / ORÇAMENTO ============ -->
+<section class="section-pad on-light" id="orcamento">
+  <div class="container">
+    <div class="section-head section-head--light reveal" style="margin-left:auto;margin-right:auto;text-align:center;">
+      <span class="eyebrow" style="justify-content:center;">AP-05 · DIAGNÓSTICO INTELIGENTE</span>
+      <h2>O que o seu carro está sentindo?</h2>
+      <p style="margin-left:auto;margin-right:auto;">Toque num sintoma para ver possíveis causas — ou pule direto para o orçamento se já sabe o problema.</p>
+    </div>
+
+    <div class="diag-grid" id="diagCards"></div>
+  </div>
+</section>
+
+<section class="section-pad on-graphite">
+  <div class="container">
+    <div class="section-head reveal" style="margin-left:auto;margin-right:auto;text-align:center;">
+      <h2 style="font-size:28px;">Ou solicite atendimento agora</h2>
+      <p style="margin-left:auto;margin-right:auto;">5 passos rápidos. No final, tudo é organizado automaticamente numa mensagem para o WhatsApp da oficina.</p>
+    </div>
+
+    <div class="diagnostic-panel reveal">
+      <div class="step-label-row">
+        <span id="stepLabel">PASSO 1 DE 5</span>
+        <span id="stepName">Veículo</span>
+      </div>
+      <div class="step-track">
+        <div class="step-dot active" data-step="1"></div>
+        <div class="step-dot" data-step="2"></div>
+        <div class="step-dot" data-step="3"></div>
+        <div class="step-dot" data-step="4"></div>
+      </div>
+
+      <form id="diagForm" novalidate>
+        <!-- STEP 1 -->
+        <div class="form-step active" data-step="1">
+          <h3>Você e o veículo</h3>
+          <p class="step-sub">Precisamos de um contato e dos dados básicos do carro.</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="fNome">Nome</label>
+              <input type="text" id="fNome" placeholder="Seu nome" required>
+              <div class="field-error">Informe seu nome.</div>
+            </div>
+            <div class="field">
+              <label for="fTelefone">Telefone</label>
+              <input type="tel" id="fTelefone" placeholder="(11) 99999-9999" required>
+              <div class="field-error">Informe um telefone para contato.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fEmail">E-mail (opcional)</label>
+            <input type="email" id="fEmail" placeholder="seu@email.com">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="fMarca">Marca</label>
+              <select id="fMarca" required>
+                <option value="">Selecione</option>
+                <option>Ford</option><option>Chevrolet</option><option>Volkswagen</option>
+                <option>Fiat</option><option>Honda</option><option>Toyota</option>
+                <option>Hyundai</option><option>Renault</option><option>Nissan</option>
+                <option>Jeep</option><option>Peugeot</option><option>Citroën</option>
+                <option>BMW</option><option>Mercedes</option><option>Audi</option>
+                <option>Mitsubishi</option><option>Outro</option>
+              </select>
+              <div class="field-error">Selecione a marca.</div>
+            </div>
+            <div class="field">
+              <label for="fModelo">Modelo</label>
+              <input type="text" id="fModelo" placeholder="Ex: Focus" required>
+              <div class="field-error">Informe o modelo.</div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="fAno">Ano</label>
+              <input type="text" id="fAno" placeholder="Ex: 2011">
+            </div>
+            <div class="field">
+              <label for="fMotor">Motor</label>
+              <input type="text" id="fMotor" placeholder="Ex: 2.0, Turbo, Diesel">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="fCambio">Câmbio</label>
+              <select id="fCambio">
+                <option value="">Selecione</option>
+                <option>Manual</option><option>Automático</option><option>CVT</option><option>Automatizado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fKm">Quilometragem</label>
+              <input type="text" id="fKm" placeholder="Ex: 168.000 km">
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="form-step" data-step="2">
+          <h3>Qual o problema?</h3>
+          <p class="step-sub">Marque quantos sintomas se aplicarem.</p>
+          <div class="symptom-grid" id="symptomGrid"></div>
+          <div class="field" id="outroSymptomField" style="display:none;">
+            <label for="fOutroSintoma">Descreva o outro sintoma</label>
+            <input type="text" id="fOutroSintoma" placeholder="Ex: barulho ao dar partida">
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="form-step" data-step="3">
+          <h3>Descrição completa</h3>
+          <p class="step-sub">Quanto mais detalhes, mais preciso é o diagnóstico.</p>
+          <div class="field">
+            <label for="fDescricao">Conte tudo o que está acontecendo</label>
+            <textarea id="fDescricao" placeholder="Descreva tudo o que está acontecendo com o veículo. Quando começou? O problema acontece sempre ou apenas às vezes? Existe algum barulho específico?"></textarea>
+          </div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div class="form-step" data-step="4">
+          <h3>Anexar imagens (opcional)</h3>
+          <p class="step-sub">Fotos do painel, do vazamento ou da peça ajudam bastante.</p>
+          <label class="upload-zone" for="fImagens">
+            <svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><polyline points="7 9 12 4 17 9"/><line x1="12" y1="4" x2="12" y2="16"/></svg>
+            <div>Toque para escolher fotos</div>
+          </label>
+          <input type="file" id="fImagens" accept="image/*" multiple style="display:none;">
+          <div class="thumb-row" id="thumbRow"></div>
+          <p class="upload-note">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>O WhatsApp Web não permite anexar fotos automaticamente por um link. Ao clicar em "Enviar solicitação", a conversa abre pronta — é só arrastar as fotos escolhidas nela.</span>
           </p>
-          <div class="hero-actions">
-            <a href="#orcamento" class="btn btn-primary btn-lg"
-              >Solicitar orçamento</a
-            >
-            <a
-              id="heroWhats"
-              href="#"
-              target="_blank"
-              rel="noopener"
-              class="btn btn-ghost btn-lg"
-              >Falar no WhatsApp</a
-            >
-          </div>
-          <div class="hero-trust">
-            <div><strong>18 min</strong>tempo médio de resposta</div>
-            <div><strong>4.9 / 5</strong>avaliação dos clientes</div>
-            <div><strong>12</strong>especialidades atendidas</div>
-          </div>
+
+          <p style="font-family:var(--font-mono);font-size:12px;color:var(--mist);text-transform:uppercase;letter-spacing:0.08em;margin-top:26px;margin-bottom:8px;">Resumo do envio</p>
+          <div class="review-summary" id="reviewSummary"></div>
+          <div class="field-error" id="sendError" style="display:none;margin-top:14px;"></div>
         </div>
-        <div class="gauge-wrap">
-          <div class="gauge-readout r1">
-            RPM<br /><strong id="gRpm">—</strong>
-          </div>
-          <div class="gauge-readout r2">
-            TEMP<br /><strong id="gTemp">—</strong>
-          </div>
-          <div class="gauge-readout r3">
-            VOLT<br /><strong id="gVolt">—</strong>
-          </div>
-          <div class="gauge-readout r4">
-            STATUS<br /><strong style="color: var(--ok)">OK</strong>
-          </div>
-          <div class="gauge">
-            <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
-              <circle
-                cx="210"
-                cy="210"
-                r="196"
-                fill="none"
-                stroke="#262b31"
-                stroke-width="1"
-              />
-              <circle
-                cx="210"
-                cy="210"
-                r="170"
-                fill="none"
-                stroke="#363d45"
-                stroke-width="1"
-              />
-              <g id="gaugeTicks" stroke="#5b6570" stroke-width="1.4"></g>
-              <circle
-                class="gauge-scan"
-                cx="210"
-                cy="210"
-                r="150"
-                fill="none"
-                stroke="#2f6fed"
-                stroke-width="2"
-                stroke-dasharray="55 887"
-                stroke-linecap="round"
-              />
-              <line
-                class="gauge-needle"
-                x1="210"
-                y1="210"
-                x2="210"
-                y2="66"
-                stroke="#2f6fed"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-              <circle
-                cx="210"
-                cy="210"
-                r="14"
-                fill="#2f6fed"
-                class="gauge-pulse"
-              />
-              <circle cx="210" cy="210" r="5" fill="#f2f3f5" />
-            </svg>
-          </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn-ghost" id="btnPrev" disabled>Voltar</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-primary" id="btnNext">Avançar</button>
+          <button type="button" class="btn btn-whatsapp" id="btnSend" style="display:none;">Enviar solicitação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section-pad on-light" id="faq">
+  <div class="container">
+    <div class="section-head section-head--light reveal" style="margin-left:auto;margin-right:auto;text-align:center;">
+      <span class="eyebrow" style="justify-content:center;">AP-06 · PERGUNTAS FREQUENTES</span>
+      <h2>Dúvidas comuns</h2>
+    </div>
+    <div class="faq-list" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="brand" style="margin-bottom:14px;">
+          <span class="brand-mark">AP</span>
+          <span>AutoPrime<small>MECÂNICA · DIAGNÓSTICO</small></span>
+        </div>
+        <p style="color:var(--mist);">Diagnóstico rápido, orçamento transparente e uma equipe especializada cuidando do seu carro.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 9h3V5h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V9a1 1 0 0 1 1-1z"/></svg></a>
         </div>
       </div>
-    </section>
-
-    <!-- ============ SERVIÇOS ============ -->
-    <section class="section-pad on-graphite" id="servicos">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">AP-01 · SERVIÇOS</span>
-          <h2>Tudo o que seu carro precisa, num só lugar</h2>
-          <p>
-            Toque em um serviço para ver o que está incluso. Se não souber qual
-            se aplica ao seu caso, use o diagnóstico inteligente abaixo.
-          </p>
+      <div class="footer-col">
+        <h4>Contato</h4>
+        <a id="footPhone" href="#"></a>
+        <a id="footWhats" href="#" target="_blank" rel="noopener"></a>
+      </div>
+      <div class="footer-col">
+        <h4>Horário</h4>
+        <p id="footHours"></p>
+        <h4 style="margin-top:18px;">Endereço</h4>
+        <p id="footAddress"></p>
+      </div>
+      <div class="footer-col">
+        <h4>Localização</h4>
+        <div class="footer-map">
+          <iframe loading="lazy" src="https://maps.google.com/maps?q=oficina+mecanica&z=14&output=embed" title="Mapa da oficina"></iframe>
         </div>
       </div>
-      <div class="container" style="padding: 0; max-width: none">
-        <div class="service-grid" id="serviceGrid">
-          <!-- injected by JS -->
-        </div>
-      </div>
-    </section>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 AutoPrime Mecânica. Todos os direitos reservados.</span>
+      <span>Template de diagnóstico automotivo</span>
+    </div>
+  </div>
+</footer>
 
-    <!-- ============ DIFERENCIAIS ============ -->
-    <section class="section-pad on-light" id="diferenciais">
-      <div class="container">
-        <div class="section-head section-head--light reveal">
-          <span class="eyebrow">AP-02 · DIFERENCIAIS</span>
-          <h2>Por que os clientes voltam</h2>
-        </div>
-        <div class="diff-grid" id="diffGrid"></div>
-      </div>
-    </section>
+<a class="float-whatsapp" id="floatWhats" href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8.9-.2.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.2.2-.4.1-.2 0-.3 0-.4-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2 1 2.4c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.1 1.5.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg>
+</a>
+<button class="back-to-top" id="backToTop" aria-label="Voltar ao topo">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
 
-    <!-- ============ AVALIAÇÕES ============ -->
-    <section class="section-pad on-graphite" id="avaliacoes">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">AP-03 · AVALIAÇÕES</span>
-          <h2>O que dizem sobre a AutoPrime</h2>
-        </div>
-      </div>
-      <div class="container" style="max-width: none">
-        <div class="review-strip" id="reviewStrip"></div>
-      </div>
-    </section>
-
-    <!-- ============ GALERIA ============ -->
-    <section class="section-pad on-light" id="galeria">
-      <div class="container">
-        <div class="section-head section-head--light reveal">
-          <span class="eyebrow">AP-04 · GALERIA</span>
-          <h2>Dentro da oficina</h2>
-        </div>
-        <div class="gallery-grid" id="galleryGrid"></div>
-      </div>
-    </section>
-
-    <!-- ============ DIAGNÓSTICO / ORÇAMENTO ============ -->
-    <section class="section-pad on-light" id="orcamento">
-      <div class="container">
-        <div
-          class="section-head section-head--light reveal"
-          style="margin-left: auto; margin-right: auto; text-align: center"
-        >
-          <span class="eyebrow" style="justify-content: center"
-            >AP-05 · DIAGNÓSTICO INTELIGENTE</span
-          >
-          <h2>O que o seu carro está sentindo?</h2>
-          <p style="margin-left: auto; margin-right: auto">
-            Toque num sintoma para ver possíveis causas — ou pule direto para o
-            orçamento se já sabe o problema.
-          </p>
-        </div>
-
-        <div class="diag-grid" id="diagCards"></div>
-      </div>
-    </section>
-
-    <section class="section-pad on-graphite">
-      <div class="container">
-        <div
-          class="section-head reveal"
-          style="margin-left: auto; margin-right: auto; text-align: center"
-        >
-          <h2 style="font-size: 28px">Ou solicite o orçamento agora</h2>
-          <p style="margin-left: auto; margin-right: auto">
-            5 passos rápidos. No final, tudo é organizado automaticamente numa
-            mensagem para o WhatsApp da oficina.
-          </p>
-        </div>
-
-        <div class="diagnostic-panel reveal">
-          <div class="step-label-row">
-            <span id="stepLabel">PASSO 1 DE 5</span>
-            <span id="stepName">Veículo</span>
-          </div>
-          <div class="step-track">
-            <div class="step-dot active" data-step="1"></div>
-            <div class="step-dot" data-step="2"></div>
-            <div class="step-dot" data-step="3"></div>
-            <div class="step-dot" data-step="4"></div>
-            <div class="step-dot" data-step="5"></div>
-          </div>
-
-          <form id="diagForm" novalidate>
-            <!-- STEP 1 -->
-            <div class="form-step active" data-step="1">
-              <h3>Você e o veículo</h3>
-              <p class="step-sub">
-                Precisamos de um contato e dos dados básicos do carro.
-              </p>
-              <div class="field-row">
-                <div class="field">
-                  <label for="fNome">Nome</label>
-                  <input
-                    type="text"
-                    id="fNome"
-                    placeholder="Seu nome"
-                    required
-                  />
-                  <div class="field-error">Informe seu nome.</div>
-                </div>
-                <div class="field">
-                  <label for="fTelefone">Telefone</label>
-                  <input
-                    type="tel"
-                    id="fTelefone"
-                    placeholder="(11) 99999-9999"
-                    required
-                  />
-                  <div class="field-error">
-                    Informe um telefone para contato.
-                  </div>
-                </div>
-              </div>
-              <div class="field">
-                <label for="fEmail">E-mail (opcional)</label>
-                <input type="email" id="fEmail" placeholder="seu@email.com" />
-              </div>
-              <div class="field-row">
-                <div class="field">
-                  <label for="fMarca">Marca</label>
-                  <select id="fMarca" required>
-                    <option value="">Selecione</option>
-                    <option>Ford</option>
-                    <option>Chevrolet</option>
-                    <option>Volkswagen</option>
-                    <option>Fiat</option>
-                    <option>Honda</option>
-                    <option>Toyota</option>
-                    <option>Hyundai</option>
-                    <option>Renault</option>
-                    <option>Nissan</option>
-                    <option>Jeep</option>
-                    <option>Peugeot</option>
-                    <option>Citroën</option>
-                    <option>BMW</option>
-                    <option>Mercedes</option>
-                    <option>Audi</option>
-                    <option>Mitsubishi</option>
-                    <option>Outro</option>
-                  </select>
-                  <div class="field-error">Selecione a marca.</div>
-                </div>
-                <div class="field">
-                  <label for="fModelo">Modelo</label>
-                  <input
-                    type="text"
-                    id="fModelo"
-                    placeholder="Ex: Focus"
-                    required
-                  />
-                  <div class="field-error">Informe o modelo.</div>
-                </div>
-              </div>
-              <div class="field-row">
-                <div class="field">
-                  <label for="fAno">Ano</label>
-                  <input type="text" id="fAno" placeholder="Ex: 2011" />
-                </div>
-                <div class="field">
-                  <label for="fMotor">Motor</label>
-                  <input
-                    type="text"
-                    id="fMotor"
-                    placeholder="Ex: 2.0, Turbo, Diesel"
-                  />
-                </div>
-              </div>
-              <div class="field-row">
-                <div class="field">
-                  <label for="fCambio">Câmbio</label>
-                  <select id="fCambio">
-                    <option value="">Selecione</option>
-                    <option>Manual</option>
-                    <option>Automático</option>
-                    <option>CVT</option>
-                    <option>Automatizado</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="fKm">Quilometragem</label>
-                  <input type="text" id="fKm" placeholder="Ex: 168.000 km" />
-                </div>
-              </div>
-            </div>
-
-            <!-- STEP 2 -->
-            <div class="form-step" data-step="2">
-              <h3>Qual o problema?</h3>
-              <p class="step-sub">Marque quantos sintomas se aplicarem.</p>
-              <div class="symptom-grid" id="symptomGrid"></div>
-              <div class="field" id="outroSymptomField" style="display: none">
-                <label for="fOutroSintoma">Descreva o outro sintoma</label>
-                <input
-                  type="text"
-                  id="fOutroSintoma"
-                  placeholder="Ex: barulho ao dar partida"
-                />
-              </div>
-            </div>
-
-            <!-- STEP 3 -->
-            <div class="form-step" data-step="3">
-              <h3>Descrição completa</h3>
-              <p class="step-sub">
-                Quanto mais detalhes, mais preciso é o diagnóstico.
-              </p>
-              <div class="field">
-                <label for="fDescricao"
-                  >Conte tudo o que está acontecendo</label
-                >
-                <textarea
-                  id="fDescricao"
-                  placeholder="Descreva tudo o que está acontecendo com o veículo. Quando começou? O problema acontece sempre ou apenas às vezes? Existe algum barulho específico?"
-                ></textarea>
-              </div>
-            </div>
-
-            <!-- STEP 4 -->
-            <div class="form-step" data-step="4">
-              <h3>Qual a urgência?</h3>
-              <p class="step-sub">
-                Isso ajuda a organizar a fila de atendimento.
-              </p>
-              <div class="urgency-grid" id="urgencyGrid">
-                <button type="button" class="urgency-btn" data-level="agendar">
-                  <strong>Posso agendar</strong
-                  ><span>Sem pressa, dias úteis</span>
-                </button>
-                <button type="button" class="urgency-btn" data-level="hoje">
-                  <strong>Preciso hoje</strong><span>Uso diário do carro</span>
-                </button>
-                <button
-                  type="button"
-                  class="urgency-btn"
-                  data-level="emergencia"
-                >
-                  <strong>Emergência</strong><span>Carro parado ou risco</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- STEP 5 -->
-            <div class="form-step" data-step="5">
-              <h3>Anexar imagens (opcional)</h3>
-              <p class="step-sub">
-                Fotos do painel, do vazamento ou da peça ajudam bastante.
-              </p>
-              <label class="upload-zone" for="fImagens">
-                <svg
-                  class="icon"
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-                  <polyline points="7 9 12 4 17 9" />
-                  <line x1="12" y1="4" x2="12" y2="16" />
-                </svg>
-                <div>Toque para escolher fotos</div>
-              </label>
-              <input
-                type="file"
-                id="fImagens"
-                accept="image/*"
-                multiple
-                style="display: none"
-              />
-              <div class="thumb-row" id="thumbRow"></div>
-              <p class="upload-note">
-                <svg
-                  class="icon"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="16" x2="12" y2="12" />
-                  <line x1="12" y1="8" x2="12.01" y2="8" />
-                </svg>
-                <span
-                  >O WhatsApp Web não permite anexar fotos automaticamente por
-                  um link. Ao clicar em "Enviar orçamento", a conversa abre
-                  pronta — é só arrastar as fotos escolhidas nela.</span
-                >
-              </p>
-
-              <p
-                style="
-                  font-family: var(--font-mono);
-                  font-size: 12px;
-                  color: var(--mist);
-                  text-transform: uppercase;
-                  letter-spacing: 0.08em;
-                  margin-top: 26px;
-                  margin-bottom: 8px;
-                "
-              >
-                Resumo do envio
-              </p>
-              <div class="review-summary" id="reviewSummary"></div>
-              <div
-                class="field-error"
-                id="sendError"
-                style="display: none; margin-top: 14px"
-              ></div>
-            </div>
-
-            <div class="step-actions">
-              <button type="button" class="btn btn-ghost" id="btnPrev" disabled>
-                Voltar
-              </button>
-              <span class="spacer"></span>
-              <button type="button" class="btn btn-primary" id="btnNext">
-                Avançar
-              </button>
-              <button
-                type="button"
-                class="btn btn-whatsapp"
-                id="btnSend"
-                style="display: none"
-              >
-                Enviar orçamento
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ FAQ ============ -->
-    <section class="section-pad on-light" id="faq">
-      <div class="container">
-        <div
-          class="section-head section-head--light reveal"
-          style="margin-left: auto; margin-right: auto; text-align: center"
-        >
-          <span class="eyebrow" style="justify-content: center"
-            >AP-06 · PERGUNTAS FREQUENTES</span
-          >
-          <h2>Dúvidas comuns</h2>
-        </div>
-        <div class="faq-list" id="faqList"></div>
-      </div>
-    </section>
-
-    <!-- ============ FOOTER ============ -->
-    <footer class="site-footer">
-      <div class="container">
-        <div class="footer-grid">
-          <div class="footer-col">
-            <div class="brand" style="margin-bottom: 14px">
-              <span class="brand-mark">AP</span>
-              <span>AutoPrime<small>MECÂNICA · DIAGNÓSTICO</small></span>
-            </div>
-            <p style="color: var(--mist)">
-              Diagnóstico rápido, orçamento transparente e uma equipe
-              especializada cuidando do seu carro.
-            </p>
-            <div class="footer-social">
-              <a href="#" aria-label="Instagram"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="5" />
-                  <circle cx="12" cy="12" r="4" />
-                  <circle cx="17.5" cy="6.5" r="1" /></svg
-              ></a>
-              <a href="#" aria-label="Facebook"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                >
-                  <path
-                    d="M14 9h3V5h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V9a1 1 0 0 1 1-1z"
-                  /></svg
-              ></a>
-            </div>
-          </div>
-          <div class="footer-col">
-            <h4>Contato</h4>
-            <a id="footPhone" href="#"></a>
-            <a id="footWhats" href="#" target="_blank" rel="noopener"></a>
-          </div>
-          <div class="footer-col">
-            <h4>Horário</h4>
-            <p id="footHours"></p>
-            <h4 style="margin-top: 18px">Endereço</h4>
-            <p id="footAddress"></p>
-          </div>
-          <div class="footer-col">
-            <h4>Localização</h4>
-            <div class="footer-map">
-              <iframe
-                loading="lazy"
-                src="https://maps.google.com/maps?q=oficina+mecanica&z=14&output=embed"
-                title="Mapa da oficina"
-              ></iframe>
-            </div>
-          </div>
-        </div>
-        <div class="footer-bottom">
-          <span>© 2026 AutoPrime Mecânica. Todos os direitos reservados.</span>
-          <span>Template de diagnóstico automotivo</span>
-        </div>
-      </div>
-    </footer>
-
-    <a
-      class="float-whatsapp"
-      id="floatWhats"
-      href="#"
-      target="_blank"
-      rel="noopener"
-      aria-label="Falar no WhatsApp"
-    >
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-        <path
-          d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8.9-.2.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.2.2-.4.1-.2 0-.3 0-.4-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2 1 2.4c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.1 1.5.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"
-        />
-      </svg>
-    </a>
-    <button class="back-to-top" id="backToTop" aria-label="Voltar ao topo">
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <line x1="12" y1="19" x2="12" y2="5" />
-        <polyline points="5 12 12 5 19 12" />
-      </svg>
-    </button>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase.js"></script>
-    <script src="js/main.js"></script>
-    <script src="js/diagnostico.js"></script>
-  </body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/main.js"></script>
+<script src="js/diagnostico.js"></script>
+</body>
 </html>

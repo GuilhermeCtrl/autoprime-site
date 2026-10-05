@@ -2,33 +2,51 @@
    supabase.js — cliente único do Supabase + camada de acesso a dados
    Carregado em: index.html, dashboard/index.html, dashboard/ticket.html
    Depende do CDN do @supabase/supabase-js (incluído antes deste arquivo).
+
+   HISTÓRICO DESTE ARQUIVO (não reescrever do zero — ver nota no topo
+   da resposta que acompanha esta entrega):
+   - SUPABASE_CONFIG, getSupabaseClient(), TicketsAPI, TICKET_STATUSES
+     e window.AutoPrimeDB são a API pública deste arquivo. Preservados.
+   - AUTOPRIME_WORKSHOP_ID e o campo workshop_id no INSERT: preservados,
+     sem alteração de valor.
+   - TicketsAPI.create() continua SEM .select() após o insert (fix da
+     RLS: INSERT+RETURNING exige policy de SELECT que o anon não tem —
+     ver conversa anterior). Preservado.
+   - Únicas mudanças desta rodada (Fase 1 — OficinaFlow):
+     1) TICKET_STATUSES: "Orçamento Enviado" → "Proposta Enviada".
+     2) TicketsAPI.create() não envia mais "urgencia" (a coluna some da
+        experiência pública; o banco aplica o default 'agendar' sozinho
+        — tickets antigos continuam válidos, nada foi removido do banco).
+     3) Novo: TicketsAPI.updateDataPrevista(id, date) — só isso, função
+        nova, não mexe nas existentes.
+     4) Novo: CommunicationsAPI (objeto novo, isolado) — para o histórico
+        do ticket (tabela ticket_communications, ver supabase/migration_002...sql).
    ========================================================= */
 
 /**
  * CONFIGURAÇÃO
  * Preencha com os dados do seu projeto Supabase
  * (Project Settings → API no painel do Supabase).
- * A "anon key" é pública por design — pode ficar no front-end.
+ * A "anon key" (hoje "publishable key") é pública por design — pode
+ * ficar no front-end.
  */
 const SUPABASE_CONFIG = {
   url: "https://fzslmazozqqxyjmekekn.supabase.co",
-  anonKey: "sb_publishable_SQJpmwPZlm8E4uaxTIBVZQ_kmxrlZsO",
+  anonKey: "sb_publishable_SQJpmwPZlm8E4uaxTIBVZQ_kmxrlZsO"
 };
+
+/** UUID fixo da oficina AutoPrime — usado pelo formulário público. NÃO alterar. */
+const AUTOPRIME_WORKSHOP_ID = "77259c9d-f7fc-4bf1-b13e-1f9353c4ff85";
 
 const isSupabaseConfigured =
   !SUPABASE_CONFIG.url.includes("SEU-PROJETO") &&
   !SUPABASE_CONFIG.anonKey.includes("SUA_CHAVE_ANON");
 
-const AUTOPRIME_WORKSHOP_ID = "77259c9d-f7fc-4bf1-b13e-1f9353c4ff85";
-
 let _client = null;
 function getSupabaseClient() {
   if (!isSupabaseConfigured) return null;
   if (!_client && window.supabase) {
-    _client = window.supabase.createClient(
-      SUPABASE_CONFIG.url,
-      SUPABASE_CONFIG.anonKey,
-    );
+    _client = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
   }
   return _client;
 }
@@ -38,9 +56,9 @@ const TICKET_STATUSES = [
   "Contato Feito",
   "Aguardando Veículo",
   "Em Diagnóstico",
-  "Orçamento Enviado",
+  "Proposta Enviada",
   "Em Serviço",
-  "Finalizado",
+  "Finalizado"
 ];
 
 /**
@@ -50,20 +68,16 @@ const TICKET_STATUSES = [
  */
 const TicketsAPI = {
   /**
-   * Cria um novo ticket a partir dos dados do formulário de orçamento.
+   * Cria um novo ticket a partir dos dados do formulário público.
    * @param {object} payload - campos do ticket (ver supabase/schema.sql)
    */
   async create(payload) {
     const client = getSupabaseClient();
     if (!client) {
-      return {
-        data: null,
-        error: { message: "Supabase não configurado (veja js/supabase.js)." },
-      };
+      return { data: null, error: { message: "Supabase não configurado (veja js/supabase.js)." } };
     }
     const row = {
       workshop_id: AUTOPRIME_WORKSHOP_ID,
-
       nome: payload.nome,
       telefone: payload.telefone,
       email: payload.email || null,
@@ -75,18 +89,20 @@ const TicketsAPI = {
       quilometragem: payload.quilometragem || null,
       sintomas: payload.sintomas || [],
       descricao: payload.descricao || null,
-      urgencia: payload.urgencia || "agendar",
-      status: "Novo",
+      status: "Novo"
+      // "urgencia" não é mais enviado pelo formulário público — o banco
+      // aplica o default ('agendar') sozinho. Ver nota no topo do arquivo.
     };
-    const { data, error } = await client.from("tickets").insert(row);
+    // SEM .select() de propósito: INSERT+RETURNING exigiria uma policy de
+    // SELECT para "anon", que não existe (e não deve existir). Não reintroduzir.
+    const { error } = await client.from("tickets").insert(row);
     return { data: null, error };
   },
 
-  /** Lista tickets, do mais novo para o mais antigo. */
+  /** Lista tickets, do mais novo para o mais antigo (RLS restringe à oficina do usuário logado). */
   async list() {
     const client = getSupabaseClient();
-    if (!client)
-      return { data: [], error: { message: "Supabase não configurado." } };
+    if (!client) return { data: [], error: { message: "Supabase não configurado." } };
     const { data, error } = await client
       .from("tickets")
       .select("*")
@@ -97,24 +113,37 @@ const TicketsAPI = {
   /** Busca um único ticket por id (usado na página de detalhes). */
   async getById(id) {
     const client = getSupabaseClient();
-    if (!client)
-      return { data: null, error: { message: "Supabase não configurado." } };
-    const { data, error } = await client
-      .from("tickets")
-      .select("*")
-      .eq("id", id)
-      .single();
+    if (!client) return { data: null, error: { message: "Supabase não configurado." } };
+    const { data, error } = await client.from("tickets").select("*").eq("id", id).single();
     return { data, error };
   },
 
   /** Atualiza o status de um ticket (usado pelo drag and drop do Kanban). */
   async updateStatus(id, status) {
     const client = getSupabaseClient();
-    if (!client)
-      return { data: null, error: { message: "Supabase não configurado." } };
+    if (!client) return { data: null, error: { message: "Supabase não configurado." } };
+    // Aqui o .select() é seguro: quem chama isso é sempre "authenticated"
+    // (mecânico logado), que já tem policy de SELECT via is_workshop_member.
     const { data, error } = await client
       .from("tickets")
       .update({ status })
+      .eq("id", id)
+      .select()
+      .single();
+    return { data, error };
+  },
+
+  /**
+   * Define, altera ou remove a data prevista do serviço.
+   * @param {string} id - id do ticket
+   * @param {string|null} date - "YYYY-MM-DD" ou null para remover
+   */
+  async updateDataPrevista(id, date) {
+    const client = getSupabaseClient();
+    if (!client) return { data: null, error: { message: "Supabase não configurado." } };
+    const { data, error } = await client
+      .from("tickets")
+      .update({ data_prevista: date })
       .eq("id", id)
       .select()
       .single();
@@ -131,17 +160,49 @@ const TicketsAPI = {
     if (!client) return () => {};
     const channel = client
       .channel("tickets-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "tickets" },
-        (payload) => {
-          onChange(payload);
-        },
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "tickets" }, (payload) => {
+        onChange(payload);
+      })
       .subscribe();
     return () => client.removeChannel(channel);
+  }
+};
+
+/**
+ * Histórico de comunicação/eventos do ticket (tabela ticket_communications).
+ * Só authenticated (mecânico) lê e escreve — RLS via is_workshop_member.
+ * O evento "Ticket criado" é gravado automaticamente por um trigger no
+ * banco (ver supabase/migration_002_oficinaflow_fase1.sql), não por aqui.
+ */
+const CommunicationsAPI = {
+  /** Lista os eventos de um ticket, do mais antigo para o mais novo. */
+  async list(ticketId) {
+    const client = getSupabaseClient();
+    if (!client) return { data: [], error: { message: "Supabase não configurado." } };
+    const { data, error } = await client
+      .from("ticket_communications")
+      .select("*")
+      .eq("ticket_id", ticketId)
+      .order("created_at", { ascending: true });
+    return { data: data || [], error };
   },
+
+  /**
+   * Registra um evento (ex.: "Solicitação de fotos/vídeos enviada").
+   * Chamado quando o mecânico clica numa ação de WhatsApp — registra a
+   * AÇÃO tomada no sistema, não confirma que o cliente recebeu a mensagem.
+   */
+  async logEvent(ticketId, workshopId, type, description) {
+    const client = getSupabaseClient();
+    if (!client) return { data: null, error: { message: "Supabase não configurado." } };
+    const { data, error } = await client
+      .from("ticket_communications")
+      .insert({ ticket_id: ticketId, workshop_id: workshopId, type, description })
+      .select()
+      .single();
+    return { data, error };
+  }
 };
 
 // Exposto globalmente para os demais scripts (site público e painel).
-window.AutoPrimeDB = { TicketsAPI, TICKET_STATUSES, isSupabaseConfigured };
+window.AutoPrimeDB = { TicketsAPI, CommunicationsAPI, TICKET_STATUSES, AUTOPRIME_WORKSHOP_ID, isSupabaseConfigured };

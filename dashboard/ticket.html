@@ -20,16 +20,25 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/supabase.js"></script>
 <script src="../js/auth.js"></script>
-<script src="../js/proposals.js"></script>
 <script>
 /* =========================================================
    Página de detalhes do ticket — lógica específica desta página.
    Reaproveita window.AutoPrimeDB (js/supabase.js) e AuthGuard (js/auth.js).
+
+   FASE 1 — OficinaFlow: adicionados nesta página (sem tocar no que
+   já existia): ações rápidas de WhatsApp (função única reutilizável
+   buildWhatsMessage), campo de data prevista, e histórico real
+   (antes era um placeholder estático).
    ========================================================= */
 
 const TICKET_STATUS_OPTIONS = window.AutoPrimeDB
   ? window.AutoPrimeDB.TICKET_STATUSES
-  : ["Novo", "Contato Feito", "Aguardando Veículo", "Em Diagnóstico", "Orçamento Enviado", "Em Serviço", "Finalizado"];
+  : ["Novo", "Contato Feito", "Aguardando Veículo", "Em Diagnóstico", "Proposta Enviada", "Em Serviço", "Finalizado"];
+
+const isDemo = !(window.AutoPrimeDB && window.AutoPrimeDB.isSupabaseConfigured);
+
+// Histórico local, só usado em modo demo (sem Supabase configurado).
+let demoComms = [];
 
 function escapeHtml(str) {
   return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -39,28 +48,107 @@ function formatDate(iso) {
   return new Date(iso).toLocaleString("pt-BR", { dateStyle: "long", timeStyle: "short" });
 }
 
+/**
+ * Formata uma data "YYYY-MM-DD" (coluna `date` do Postgres) como dd/mm/aaaa
+ * SEM passar por new Date(...) — evita o bug clássico de fuso horário em
+ * que "2026-08-27" vira 26/08 dependendo do timezone do navegador.
+ */
+function formatDateOnly(dateStr) {
+  if (!dateStr) return null;
+  const [y, m, d] = dateStr.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+/** Converte um telefone em qualquer formato para o id numérico que o wa.me espera. */
+function phoneToWaId(phone) {
+  let digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length <= 11) digits = "55" + digits; // assume Brasil se não tiver DDI
+  return digits;
+}
+
+function openWhats(phone, message) {
+  window.open(`https://wa.me/${phoneToWaId(phone)}?text=${encodeURIComponent(message)}`, "_blank");
+}
+
+/**
+ * Única função que gera as mensagens de WhatsApp do ticket — os quatro
+ * botões de ação chamam esta função, nenhum deles monta texto sozinho.
+ */
+function buildWhatsMessage(type, ticket, extra) {
+  const nome = ticket.nome || "cliente";
+  const veiculo = [ticket.marca, ticket.modelo].filter(Boolean).join(" ") || "veículo";
+  switch (type) {
+    case "geral":
+      return `Olá, ${nome}! Aqui é da oficina, sobre o seu ${veiculo}. Como posso ajudar?`;
+    case "fotos":
+      return `Olá, ${nome}! Para conseguirmos entender melhor o problema do seu ${veiculo}, poderia nos enviar algumas fotos e/ou um vídeo mostrando o problema?`;
+    case "confirmar_data":
+      return `Olá, ${nome}! Conseguimos programar o serviço do seu ${veiculo} para o dia ${extra.dataFormatada}. Podemos confirmar essa data?`;
+    case "proposta":
+      return `Olá, ${nome}! Após avaliarmos o seu ${veiculo}, preparamos uma proposta para o serviço necessário. Vou te enviar os detalhes para você avaliar.`;
+    default:
+      return `Olá, ${nome}!`;
+  }
+}
+
 async function loadTicket(id) {
-  if (!window.AutoPrimeDB || !window.AutoPrimeDB.isSupabaseConfigured) {
+  if (isDemo) {
     // Modo demo: mesmo conjunto de exemplo do dashboard, replicado aqui
     // para esta página funcionar isoladamente sem depender de dashboard.js.
     const demo = [
-      { id: "demo-1", nome: "João Silva", telefone: "(11) 99999-9999", email: "", marca: "Ford", modelo: "Focus", ano: "2011", motor: "2.0", cambio: "Automático", quilometragem: "168.000 km", sintomas: ["Volante pesado"], descricao: "Volante pesado desde ontem, luz de assistência acesa no painel.", urgencia: "hoje", status: "Novo", created_at: new Date().toISOString() },
-      { id: "demo-2", nome: "Marcos Andrade", telefone: "(12) 98888-7777", email: "marcos@email.com", marca: "Chevrolet", modelo: "Onix", ano: "2019", motor: "1.0", cambio: "Manual", quilometragem: "62.000 km", sintomas: ["Freio fazendo barulho"], descricao: "Chiado ao frear em baixa velocidade.", urgencia: "agendar", status: "Contato Feito", created_at: new Date(Date.now() - 86400000).toISOString() },
-      { id: "demo-3", nome: "Juliana Prado", telefone: "(11) 97777-6666", email: "", marca: "Honda", modelo: "Civic", ano: "2016", motor: "2.0", cambio: "CVT", quilometragem: "98.000 km", sintomas: ["Ar-condicionado não gela"], descricao: "Ar parou de gelar de uma hora para outra.", urgencia: "agendar", status: "Aguardando Veículo", created_at: new Date(Date.now() - 2 * 86400000).toISOString() },
-      { id: "demo-4", nome: "Renato Souza", telefone: "(12) 96666-5555", email: "", marca: "Volkswagen", modelo: "Gol", ano: "2014", motor: "1.6", cambio: "Manual", quilometragem: "140.000 km", sintomas: ["Barulho na suspensão"], descricao: "Barulho ao passar em lombada, lado direito.", urgencia: "hoje", status: "Em Diagnóstico", created_at: new Date(Date.now() - 3 * 86400000).toISOString() },
-      { id: "demo-5", nome: "Camila Torres", telefone: "(11) 95555-4444", email: "camila@email.com", marca: "Toyota", modelo: "Corolla", ano: "2020", motor: "2.0", cambio: "CVT", quilometragem: "45.000 km", sintomas: ["Luz da injeção acesa"], descricao: "Luz acesa fixa há 3 dias, sem perda de desempenho perceptível.", urgencia: "agendar", status: "Orçamento Enviado", created_at: new Date(Date.now() - 4 * 86400000).toISOString() },
-      { id: "demo-6", nome: "Eduardo Lima", telefone: "(12) 94444-3333", email: "", marca: "Fiat", modelo: "Argo", ano: "2018", motor: "1.3", cambio: "Manual", quilometragem: "80.000 km", sintomas: ["Revisão completa"], descricao: "Revisão antes de viagem longa.", urgencia: "agendar", status: "Em Serviço", created_at: new Date(Date.now() - 5 * 86400000).toISOString() },
-      { id: "demo-7", nome: "Patrícia Nunes", telefone: "(11) 93333-2222", email: "", marca: "Hyundai", modelo: "HB20", ano: "2017", motor: "1.6", cambio: "Automático", quilometragem: "110.000 km", sintomas: ["Carro não liga"], descricao: "Carro não ligou hoje de manhã, só clique ao girar a chave.", urgencia: "emergencia", status: "Finalizado", created_at: new Date(Date.now() - 6 * 86400000).toISOString() }
+      { id: "demo-1", workshop_id: "demo-workshop", nome: "João Silva", telefone: "(11) 99999-9999", email: "", marca: "Ford", modelo: "Focus", ano: "2011", motor: "2.0", cambio: "Automático", quilometragem: "168.000 km", sintomas: ["Volante pesado"], descricao: "Volante pesado desde ontem, luz de assistência acesa no painel.", urgencia: "hoje", status: "Novo", data_prevista: null, created_at: new Date().toISOString() },
+      { id: "demo-2", workshop_id: "demo-workshop", nome: "Marcos Andrade", telefone: "(12) 98888-7777", email: "marcos@email.com", marca: "Chevrolet", modelo: "Onix", ano: "2019", motor: "1.0", cambio: "Manual", quilometragem: "62.000 km", sintomas: ["Freio fazendo barulho"], descricao: "Chiado ao frear em baixa velocidade.", urgencia: "agendar", status: "Contato Feito", data_prevista: null, created_at: new Date(Date.now() - 86400000).toISOString() },
+      { id: "demo-3", workshop_id: "demo-workshop", nome: "Juliana Prado", telefone: "(11) 97777-6666", email: "", marca: "Honda", modelo: "Civic", ano: "2016", motor: "2.0", cambio: "CVT", quilometragem: "98.000 km", sintomas: ["Ar-condicionado não gela"], descricao: "Ar parou de gelar de uma hora para outra.", urgencia: "agendar", status: "Aguardando Veículo", data_prevista: null, created_at: new Date(Date.now() - 2 * 86400000).toISOString() },
+      { id: "demo-4", workshop_id: "demo-workshop", nome: "Renato Souza", telefone: "(12) 96666-5555", email: "", marca: "Volkswagen", modelo: "Gol", ano: "2014", motor: "1.6", cambio: "Manual", quilometragem: "140.000 km", sintomas: ["Barulho na suspensão"], descricao: "Barulho ao passar em lombada, lado direito.", urgencia: "hoje", status: "Em Diagnóstico", data_prevista: null, created_at: new Date(Date.now() - 3 * 86400000).toISOString() },
+      { id: "demo-5", workshop_id: "demo-workshop", nome: "Camila Torres", telefone: "(11) 95555-4444", email: "camila@email.com", marca: "Toyota", modelo: "Corolla", ano: "2020", motor: "2.0", cambio: "CVT", quilometragem: "45.000 km", sintomas: ["Luz da injeção acesa"], descricao: "Luz acesa fixa há 3 dias, sem perda de desempenho perceptível.", urgencia: "agendar", status: "Proposta Enviada", data_prevista: null, created_at: new Date(Date.now() - 4 * 86400000).toISOString() },
+      { id: "demo-6", workshop_id: "demo-workshop", nome: "Eduardo Lima", telefone: "(12) 94444-3333", email: "", marca: "Fiat", modelo: "Argo", ano: "2018", motor: "1.3", cambio: "Manual", quilometragem: "80.000 km", sintomas: ["Revisão completa"], descricao: "Revisão antes de viagem longa.", urgencia: "agendar", status: "Em Serviço", data_prevista: null, created_at: new Date(Date.now() - 5 * 86400000).toISOString() },
+      { id: "demo-7", workshop_id: "demo-workshop", nome: "Patrícia Nunes", telefone: "(11) 93333-2222", email: "", marca: "Hyundai", modelo: "HB20", ano: "2017", motor: "1.6", cambio: "Automático", quilometragem: "110.000 km", sintomas: ["Carro não liga"], descricao: "Carro não ligou hoje de manhã, só clique ao girar a chave.", urgencia: "emergencia", status: "Finalizado", data_prevista: null, created_at: new Date(Date.now() - 6 * 86400000).toISOString() }
     ];
-    return { data: demo.find(t => t.id === id) || null, error: null };
+    const found = demo.find(t => t.id === id) || null;
+    if (found) demoComms = [{ id: "c0", type: "ticket_criado", description: "Ticket criado", created_at: found.created_at }];
+    return { data: found, error: null };
   }
   return window.AutoPrimeDB.TicketsAPI.getById(id);
+}
+
+async function loadComms(ticketId) {
+  if (isDemo) return { data: demoComms, error: null };
+  return window.AutoPrimeDB.CommunicationsAPI.list(ticketId);
+}
+
+async function logComm(ticket, type, description) {
+  if (isDemo) {
+    demoComms.push({ id: "c" + demoComms.length, type, description, created_at: new Date().toISOString() });
+    return { data: null, error: null };
+  }
+  return window.AutoPrimeDB.CommunicationsAPI.logEvent(ticket.id, ticket.workshop_id, type, description);
+}
+
+function renderHistory(comms) {
+  const box = document.getElementById("historyBox");
+  if (!box) return;
+  if (!comms.length) {
+    box.innerHTML = `<div class="df-timeline-placeholder">Nenhum evento registrado ainda.</div>`;
+    return;
+  }
+  box.innerHTML = comms.map(c => `
+    <div style="padding:12px 0;border-bottom:1px solid var(--border-soft);">
+      <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-faint);">${formatDate(c.created_at)}</div>
+      <div style="font-size:14px;margin-top:3px;">${escapeHtml(c.description)}</div>
+    </div>
+  `).join("");
+}
+
+async function refreshHistory(ticketId) {
+  const { data } = await loadComms(ticketId);
+  renderHistory(data || []);
 }
 
 function renderTicket(t) {
   const root = document.getElementById("dfRoot");
   const urgencyLabel = { agendar: "Pode agendar", hoje: "Preciso hoje", emergencia: "Emergência" }[t.urgencia] || t.urgencia;
   const urgencyClass = t.urgencia || "agendar";
+  const dataPrevistaValue = t.data_prevista || "";
 
   root.innerHTML = `
     <header class="df-topbar">
@@ -113,15 +201,16 @@ function renderTicket(t) {
 
           <div class="df-panel">
             <h2>Histórico</h2>
-            <div class="df-timeline-placeholder">Linha do tempo de mudanças de status — em breve.</div>
+            <div id="historyBox"><div class="df-timeline-placeholder">Carregando...</div></div>
           </div>
         </div>
 
         <div>
+          ${t.urgencia ? `
           <div class="df-panel">
-            <h2>Urgência</h2>
+            <h2>Urgência informada</h2>
             <span class="df-urgency-pill ${urgencyClass}" style="font-size:13px;padding:8px 14px;">${escapeHtml(urgencyLabel)}</span>
-          </div>
+          </div>` : ""}
 
           <div class="df-panel">
             <h2>Status</h2>
@@ -130,23 +219,96 @@ function renderTicket(t) {
             </select>
             <p id="statusSaved" style="font-size:12.5px;color:var(--ok);margin-top:10px;display:none;">Status atualizado ✓</p>
           </div>
+
+          <div class="df-panel">
+            <h2>Data prevista</h2>
+            <input type="date" class="df-status-select" id="dataPrevistaInput" value="${dataPrevistaValue}">
+            <div style="display:flex;gap:10px;margin-top:12px;">
+              <button class="df-btn df-btn-primary" id="btnSaveDate" style="flex:1;justify-content:center;">Salvar</button>
+              <button class="df-btn" id="btnClearDate">Remover</button>
+            </div>
+            <p id="dateSaved" style="font-size:12.5px;color:var(--ok);margin-top:10px;display:none;">Data salva ✓</p>
+          </div>
+
+          <div class="df-panel">
+            <h2>Ações rápidas</h2>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="df-btn" id="btnWhatsGeral" style="justify-content:flex-start;">WhatsApp</button>
+              <button class="df-btn" id="btnWhatsFotos" style="justify-content:flex-start;">Solicitar fotos/vídeos</button>
+              <button class="df-btn" id="btnWhatsData" style="justify-content:flex-start;" ${t.data_prevista ? "" : "disabled title=\"Defina uma data prevista primeiro\""}>Confirmar data</button>
+              <button class="df-btn df-btn-primary" id="btnWhatsProposta" style="justify-content:flex-start;">Enviar proposta</button>
+            </div>
+          </div>
         </div>
       </div>
     </main>
   `;
 
+  refreshHistory(t.id);
+
   document.getElementById("statusSelect").addEventListener("change", async (e) => {
     const newStatus = e.target.value;
     const savedMsg = document.getElementById("statusSaved");
-    if (window.AutoPrimeDB && window.AutoPrimeDB.isSupabaseConfigured) {
+    if (!isDemo) {
       const { error } = await window.AutoPrimeDB.TicketsAPI.updateStatus(t.id, newStatus);
       if (error) {
         alert("Não foi possível atualizar o status: " + error.message);
         return;
       }
     }
+    t.status = newStatus;
     savedMsg.style.display = "block";
     setTimeout(() => { savedMsg.style.display = "none"; }, 2000);
+  });
+
+  document.getElementById("btnSaveDate").addEventListener("click", async () => {
+    const value = document.getElementById("dataPrevistaInput").value || null;
+    const savedMsg = document.getElementById("dateSaved");
+    if (!isDemo) {
+      const { error } = await window.AutoPrimeDB.TicketsAPI.updateDataPrevista(t.id, value);
+      if (error) {
+        alert("Não foi possível salvar a data: " + error.message);
+        return;
+      }
+    }
+    t.data_prevista = value;
+    savedMsg.style.display = "block";
+    setTimeout(() => { savedMsg.style.display = "none"; }, 2000);
+    renderTicket(t); // reflete a data nova e habilita/desabilita "Confirmar data"
+  });
+
+  document.getElementById("btnClearDate").addEventListener("click", () => {
+    document.getElementById("dataPrevistaInput").value = "";
+    document.getElementById("btnSaveDate").click();
+  });
+
+  document.getElementById("btnWhatsGeral").addEventListener("click", () => {
+    openWhats(t.telefone, buildWhatsMessage("geral", t));
+  });
+
+  document.getElementById("btnWhatsFotos").addEventListener("click", async () => {
+    openWhats(t.telefone, buildWhatsMessage("fotos", t));
+    await logComm(t, "fotos_solicitadas", "Solicitação de fotos/vídeos enviada");
+    refreshHistory(t.id);
+  });
+
+  document.getElementById("btnWhatsData").addEventListener("click", async () => {
+    if (!t.data_prevista) return;
+    const dataFormatada = formatDateOnly(t.data_prevista);
+    openWhats(t.telefone, buildWhatsMessage("confirmar_data", t, { dataFormatada }));
+    await logComm(t, "data_confirmacao_enviada", `Confirmação de data (${dataFormatada}) enviada ao cliente`);
+    refreshHistory(t.id);
+  });
+
+  document.getElementById("btnWhatsProposta").addEventListener("click", async () => {
+    openWhats(t.telefone, buildWhatsMessage("proposta", t));
+    await logComm(t, "proposta_enviada", "Proposta enviada");
+    if (!isDemo && t.status !== "Proposta Enviada") {
+      await window.AutoPrimeDB.TicketsAPI.updateStatus(t.id, "Proposta Enviada");
+    }
+    t.status = "Proposta Enviada";
+    refreshHistory(t.id);
+    renderTicket(t); // reflete o novo status no seletor
   });
 }
 

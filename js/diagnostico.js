@@ -128,7 +128,7 @@ function renderDiagnosticGrid(containerId) {
               <span>${d.alert}</span>
             </div>` : ""}
           <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
-            <button type="button" class="btn btn-primary diag-request" data-title="${d.title}">Solicitar orçamento</button>
+            <button type="button" class="btn btn-primary diag-request" data-title="${d.title}">Solicitar atendimento</button>
             <button type="button" class="btn btn-whatsapp diag-whats" data-title="${d.title}">Falar sobre esse problema no WhatsApp</button>
           </div>
         </div>

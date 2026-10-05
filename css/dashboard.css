@@ -76,6 +76,7 @@ p { margin: 0; }
   transition: border-color .15s ease, background .15s ease;
 }
 .df-btn:hover { border-color: var(--text-faint); }
+.df-btn[disabled] { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 .df-btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .df-btn-primary:hover { background: #2660d4; }
 

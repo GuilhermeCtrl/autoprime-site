@@ -16,6 +16,10 @@ const AuthGuard = {
       onReady(null); // modo demo — sem Supabase configurado ainda
       return;
     }
+    if (!window.supabase) {
+      renderLoadError();
+      return;
+    }
     const client = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
     const { data: { session } } = await client.auth.getSession();
     if (session) {
@@ -26,7 +30,7 @@ const AuthGuard = {
   },
 
   async signOut() {
-    if (!window.AutoPrimeDB || !window.AutoPrimeDB.isSupabaseConfigured) {
+    if (!window.AutoPrimeDB || !window.AutoPrimeDB.isSupabaseConfigured || !window.supabase) {
       window.location.href = "../index.html";
       return;
     }
@@ -35,6 +39,21 @@ const AuthGuard = {
     window.location.reload();
   }
 };
+
+/** Mostrado quando o SDK do Supabase (CDN) não carregou — evita tela em branco/erro no console. */
+function renderLoadError() {
+  const root = document.getElementById("dfRoot");
+  if (!root) return;
+  root.innerHTML = `
+    <div class="df-login-wrap">
+      <div class="df-login-box">
+        <h1>Não foi possível carregar</h1>
+        <p>A biblioteca do Supabase não carregou (conexão instável, bloqueador de anúncios, ou o CDN está fora do ar). Recarregue a página em alguns instantes.</p>
+        <button class="df-btn df-btn-primary" style="width:100%;justify-content:center;" onclick="window.location.reload()">Tentar novamente</button>
+      </div>
+    </div>
+  `;
+}
 
 function renderLoginGate(client, onReady) {
   const root = document.getElementById("dfRoot");
