@@ -122,28 +122,78 @@ function renderStats() {
   `).join("");
 }
 
+function symptomVariant(s) {
+  const t = (s || "").toLowerCase();
+  if (/freio|vibra/.test(t)) return "t-red";
+  if (/luz|inje|bateria|liga/.test(t)) return "t-blue";
+  if (/motor|superaq|óleo|oleo/.test(t)) return "t-amber";
+  if (/ar-cond|ar cond/.test(t)) return "t-cyan";
+  if (/volante|suspens|dire/.test(t)) return "t-purple";
+  return "t-gray";
+}
+
+function initials(name) {
+  return (name || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+}
+
 function ticketCardHtml(t) {
-  const urgencyLabel = { agendar: "Pode agendar", hoje: "Hoje", emergencia: "Emergência" }[t.urgencia] || t.urgencia;
+  const urgencyLabel = { hoje: "Hoje", emergencia: "Emergência" }[t.urgencia];
   const vehicle = [t.marca, t.modelo, t.ano].filter(Boolean).join(" · ");
+  const sintomas = t.sintomas || [];
+  const tags = sintomas.slice(0, 2).map(s => `<span class="df-tag ${symptomVariant(s)}">${escapeHtml(s)}</span>`).join("")
+    + (sintomas.length > 2 ? `<span class="df-tag t-gray">+${sintomas.length - 2}</span>` : "");
   return `
     <div class="df-card" draggable="true" data-id="${t.id}">
+      ${tags ? `<div class="df-tags">${tags}</div>` : ""}
       <div class="df-card-top">
         <div>
           <div class="df-card-name">${escapeHtml(t.nome)}</div>
           <div class="df-card-phone">${escapeHtml(t.telefone)}</div>
         </div>
-        <span class="df-urgency-pill ${t.urgencia}">${escapeHtml(urgencyLabel)}</span>
+        ${urgencyLabel ? `<span class="df-urgency-pill ${t.urgencia}">${urgencyLabel}</span>` : ""}
       </div>
       <div class="df-card-vehicle">${escapeHtml(vehicle)}</div>
-      <div class="df-card-desc">${escapeHtml(t.descricao || (t.sintomas || []).join(", "))}</div>
-      <div class="df-card-date">${timeAgo(t.created_at)}</div>
+      ${t.descricao ? `<div class="df-card-desc">${escapeHtml(t.descricao)}</div>` : ""}
+      <div class="df-card-foot">
+        <span class="df-avatar" title="${escapeHtml(t.nome)}">${escapeHtml(initials(t.nome))}</span>
+        <span class="df-card-date">${timeAgo(t.created_at)}</span>
+      </div>
     </div>
   `;
+}
+
+function snapshotRects() {
+  const m = new Map();
+  document.querySelectorAll(".df-card").forEach(c => m.set(c.dataset.id, c.getBoundingClientRect()));
+  return m;
+}
+
+function playFlip(before) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".df-card").forEach((c, i) => {
+    const old = before.get(c.dataset.id);
+    if (old) {
+      const now = c.getBoundingClientRect();
+      const dx = old.left - now.left, dy = old.top - now.top;
+      if (dx || dy) {
+        c.animate(
+          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+          { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" }
+        );
+      }
+    } else {
+      c.animate(
+        [{ opacity: 0, transform: "translateY(8px) scale(.97)" }, { opacity: 1, transform: "none" }],
+        { duration: 350, delay: Math.min(i, 12) * 40, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }
+      );
+    }
+  });
 }
 
 function renderBoard() {
   const el = document.getElementById("dfBoard");
   if (!el) return;
+  const before = snapshotRects();
   const filtered = getFilteredTickets();
 
   el.innerHTML = STATUSES.map(status => {
@@ -155,6 +205,7 @@ function renderBoard() {
           <span class="df-column-count">${items.length}</span>
         </div>
         <div class="df-column-body" data-status="${status}">
+          <div class="df-drop-indicator"></div>
           ${items.length ? items.map(ticketCardHtml).join("") : `<div class="df-column-empty">Sem tickets</div>`}
         </div>
       </div>
@@ -167,6 +218,7 @@ function renderBoard() {
   wireCardEvents();
   wireColumnDrop();
   renderStats();
+  playFlip(before);
 }
 
 /* ---------------------------------------------------------
@@ -192,7 +244,9 @@ function wireColumnDrop() {
       e.preventDefault();
       col.classList.add("drag-over");
     });
-    col.addEventListener("dragleave", () => col.classList.remove("drag-over"));
+    col.addEventListener("dragleave", (e) => {
+  if (!col.contains(e.relatedTarget)) col.classList.remove("drag-over");
+});
     col.addEventListener("drop", (e) => {
       e.preventDefault();
       col.classList.remove("drag-over");
