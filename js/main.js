@@ -58,14 +58,6 @@ const SERVICES = [
   ["wrench", "Revisão completa", "Checklist de mais de 40 itens antes de qualquer viagem."]
 ];
 
-const DIFFERENTIALS = [
-  ["bolt", "Atendimento rápido", "Resposta em minutos e agendamento no mesmo dia quando possível."],
-  ["doc", "Orçamento transparente", "Você aprova cada item antes de qualquer serviço ser iniciado."],
-  ["shieldCheck", "Peças de qualidade", "Somente peças originais ou equivalentes homologados."],
-  ["ribbon", "Garantia dos serviços", "Toda mão de obra e peça trocada sai com garantia por escrito."],
-  ["wave", "Diagnóstico eletrônico", "Scanner de última geração antes de qualquer orçamento fechado."],
-  ["user", "Profissionais especializados", "Equipe certificada e em constante atualização técnica."]
-];
 
 const REVIEWS = [
   ["Marcos Andrade", 5, "Levei meu Focus com problema na direção elétrica e resolveram rapidamente."],
@@ -200,18 +192,6 @@ function renderServices() {
   grid.querySelectorAll(".service-card").forEach(card => {
     card.addEventListener("click", () => card.classList.toggle("open"));
   });
-}
-
-function renderDifferentials() {
-  const grid = document.getElementById("diffGrid");
-  if (!grid) return;
-  grid.innerHTML = DIFFERENTIALS.map(([ic, title, desc]) => `
-    <div class="diff-card reveal">
-      <span class="icon">${icon(ic, 26)}</span>
-      <h3>${title}</h3>
-      <p>${desc}</p>
-    </div>
-  `).join("");
 }
 
 function renderReviews() {
@@ -524,7 +504,6 @@ document.addEventListener("DOMContentLoaded", () => {
   drawGaugeTicks();
   animateReadouts();
   renderServices();
-  renderDifferentials();
   renderReviews();
   renderGallery();
   renderFaq();
