@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configurações — OficinaFlow</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+<div id="dfRoot"><div class="df-loading">Carregando...</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/branding.js"></script>
+<script>
+let pendingFile = null;
+let removeLogo = false;
+
+function render() {
+  const w = Branding.current;
+  const root = document.getElementById("dfRoot");
+  if (!w) {
+    root.innerHTML = `<div class="df-error">Não encontrei a oficina deste usuário. Verifique se ele está em workshop_members. <a href="index.html">Voltar</a></div>`;
+    return;
+  }
+  root.innerHTML = `
+    <header class="df-topbar">
+      <div class="df-brand"></div>
+      <div class="df-topbar-actions">
+        <a href="index.html" class="df-btn">Voltar ao Kanban</a>
+      </div>
+    </header>
+    <main class="df-shell" style="max-width:720px;">
+      <div class="df-panel">
+        <h2>Dados da oficina</h2>
+        ${w.demo ? `<p style="color:var(--warn);font-size:13px;margin-bottom:14px;">Modo demonstração: conecte o Supabase para salvar.</p>` : ""}
+        <div class="df-field">
+          <label for="wsName">Nome da oficina</label>
+          <input class="df-input" id="wsName" maxlength="80" value="${Branding.esc(w.name)}">
+        </div>
+        <div class="df-field">
+          <label>Logo (PNG, JPG ou WebP, até 1 MB)</label>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+            <div class="df-logo-box" id="logoBox"></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <label class="df-btn" for="logoFile" style="cursor:pointer;">Escolher arquivo</label>
+              <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" style="display:none;">
+              <button type="button" class="df-btn" id="logoRemove">Remover logo</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="df-btn df-btn-primary" id="btnSave" ${w.demo ? "disabled" : ""}>Salvar</button>
+        <p class="df-msg" id="msg"></p>
+      </div>
+    </main>
+  `;
+  Branding.applyTopbar();
+  paintLogo(w.logo_url);
+
+  document.getElementById("logoFile").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(f.type)) return showMsg("Use PNG, JPG ou WebP.", true);
+    if (f.size > 1024 * 1024) return showMsg("A imagem passa de 1 MB.", true);
+    pendingFile = f; removeLogo = false;
+    paintLogo(URL.createObjectURL(f));
+    showMsg("", false);
+  });
+  document.getElementById("logoRemove").addEventListener("click", () => {
+    pendingFile = null; removeLogo = true; paintLogo(null);
+  });
+  document.getElementById("btnSave").addEventListener("click", save);
+}
+
+function paintLogo(url) {
+  document.getElementById("logoBox").innerHTML = url
+    ? `<img src="${Branding.esc(url)}" alt="Logo">`
+    : "Sem logo";
+}
+
+function showMsg(text, isErr) {
+  const m = document.getElementById("msg");
+  m.textContent = text;
+  m.className = "df-msg " + (isErr ? "err" : "ok");
+  m.style.display = text ? "block" : "none";
+}
+
+async function save() {
+  const w = Branding.current;
+  const name = document.getElementById("wsName").value.trim();
+  if (!name) return showMsg("Informe o nome da oficina.", true);
+
+  const btn = document.getElementById("btnSave");
+  btn.disabled = true; btn.textContent = "Salvando...";
+  try {
+    const fields = { name };
+    if (pendingFile) {
+      const up = await AutoPrimeDB.WorkshopAPI.uploadLogo(w.id, pendingFile);
+      if (up.error) return showMsg("Erro ao enviar a logo: " + up.error.message, true);
+      fields.logo_url = up.data.url;
+    } else if (removeLogo) {
+      fields.logo_url = null;
+    }
+    const { data, error } = await AutoPrimeDB.WorkshopAPI.update(w.id, fields);
+    if (error) return showMsg("Erro ao salvar: " + error.message, true);
+    Branding.current = data;
+    pendingFile = null; removeLogo = false;
+    Branding.applyTopbar();
+    showMsg("Salvo ✓", false);
+  } finally {
+    btn.disabled = false; btn.textContent = "Salvar";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  AuthGuard.require(async () => { await Branding.load(); render(); });
+});
+</script>
+</body>
+</html>
