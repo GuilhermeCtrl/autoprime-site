@@ -303,6 +303,7 @@ async function initDashboard() {
       <div class="df-topbar-actions">
         <span class="df-demo-badge" id="dfDemoBadge" style="display:none;">Modo demonstração</span>
         <a href="../index.html" class="df-btn">Ver site público</a>
+        <a href="configuracoes.html" class="df-btn">Configurações</a>
         <button class="df-btn" id="dfLogout">Sair</button>
       </div>
     </header>
@@ -323,6 +324,9 @@ async function initDashboard() {
 
   document.getElementById("dfLogout").addEventListener("click", () => AuthGuard.signOut());
   if (board.isDemo) document.getElementById("dfDemoBadge").style.display = "inline-block";
+
+  await Branding.load();
+  Branding.applyTopbar();
 
   await loadTickets();
   wireFilters();

@@ -20,6 +20,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/supabase.js"></script>
 <script src="../js/auth.js"></script>
+<script src="../js/branding.js"></script>
 <script src="../js/proposals.js"></script>
 <script>
 /* =========================================================
@@ -158,6 +159,7 @@ function renderTicket(t) {
         <span>OficinaFlow<small>PAINEL DO MECÂNICO</small></span>
       </div>
       <div class="df-topbar-actions">
+        <a href="configuracoes.html" class="df-btn">Configurações</a>
         <a href="index.html" class="df-btn">Voltar ao Kanban</a>
       </div>
     </header>
@@ -245,6 +247,7 @@ function renderTicket(t) {
     </main>
   `;
 
+  Branding.applyTopbar();
   refreshHistory(t.id);
 
   document.getElementById("statusSelect").addEventListener("change", async (e) => {
@@ -326,6 +329,7 @@ async function initTicketPage() {
     root.innerHTML = `<div class="df-error">Não foi possível carregar este ticket. <a href="index.html">Voltar</a></div>`;
     return;
   }
+  await Branding.load();
   renderTicket(data);
 }
 

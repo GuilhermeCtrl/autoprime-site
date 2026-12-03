@@ -1,0 +1,14 @@
+Branding por oficina — arquivos prontos (gerados a partir do repositório autoprime-site, branch main)
+
+Copie estas pastas por cima do projeto (mesma estrutura), substituindo os arquivos:
+  css/dashboard.css
+  dashboard/index.html
+  dashboard/ticket.html
+  dashboard/configuracoes.html   (já está no repositório, igual)
+  js/branding.js                 (já está no repositório, igual)
+  js/dashboard.js
+  js/proposals.js                (proposta impressa agora usa logo/nome da oficina)
+  js/supabase.js                 (WorkshopAPI adicionada)
+  supabase/migration_003_branding.sql  -> rodar no SQL Editor do Supabase (UMA vez antes de testar)
+
+Depois: commit + push (ou publicar no Netlify) e abrir com Ctrl+Shift+R.

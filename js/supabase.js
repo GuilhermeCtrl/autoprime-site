@@ -205,4 +205,44 @@ const CommunicationsAPI = {
 };
 
 // Exposto globalmente para os demais scripts (site público e painel).
-window.AutoPrimeDB = { TicketsAPI, CommunicationsAPI, TICKET_STATUSES, AUTOPRIME_WORKSHOP_ID, isSupabaseConfigured };
+const WorkshopAPI = {
+  /** Oficina do usuário logado (o RLS já filtra pela oficina dele). */
+  async getCurrent() {
+    const client = getSupabaseClient();
+    if (!client) return { data: null, error: { message: "Supabase não configurado." } };
+    const { data, error } = await client
+      .from("workshops")
+      .select("id, name, logo_url")
+      .limit(1)
+      .maybeSingle();
+    return { data, error };
+  },
+
+  async update(id, fields) {
+    const client = getSupabaseClient();
+    if (!client) return { data: null, error: { message: "Supabase não configurado." } };
+    const { data, error } = await client
+      .from("workshops")
+      .update(fields)
+      .eq("id", id)
+      .select("id, name, logo_url")
+      .single();
+    return { data, error };
+  },
+
+  /** Envia a logo e devolve a URL pública. */
+  async uploadLogo(workshopId, file) {
+    const client = getSupabaseClient();
+    if (!client) return { data: null, error: { message: "Supabase não configurado." } };
+    const ext = { "image/png": "png", "image/webp": "webp" }[file.type] || "jpg";
+    const bucket = client.storage.from("workshop-logos");
+    await bucket.remove([`${workshopId}/logo.png`, `${workshopId}/logo.jpg`, `${workshopId}/logo.webp`]);
+    const path = `${workshopId}/logo.${ext}`;
+    const { error } = await bucket.upload(path, file, { upsert: true, contentType: file.type });
+    if (error) return { data: null, error };
+    const { data } = bucket.getPublicUrl(path);
+    return { data: { url: `${data.publicUrl}?v=${Date.now()}` }, error: null };
+  },
+};
+
+window.AutoPrimeDB = { TicketsAPI, WorkshopAPI, CommunicationsAPI, TICKET_STATUSES, AUTOPRIME_WORKSHOP_ID, isSupabaseConfigured };

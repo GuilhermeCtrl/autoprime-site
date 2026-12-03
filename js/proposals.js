@@ -53,6 +53,11 @@
   function lineCents(qtyHundredths, unitCents) {
     return Math.round((qtyHundredths * unitCents) / 100);
   }
+  /* Nome e logo da oficina logada (vêm de js/branding.js, editáveis em Configurações). */
+  function brandInfo() {
+    const w = window.Branding && window.Branding.current;
+    return { name: (w && w.name) || PROPOSAL_BRAND.name, logo: (w && w.logo_url) || "" };
+  }
   function proposalNumber(p) {
     return PROPOSAL_BRAND.prefix + "-" + p.year + "-" + String(p.seq).padStart(4, "0");
   }
@@ -399,6 +404,7 @@
     const labor = items.filter((i) => i.type === "labor");
     const date = new Date(p.created_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
     const number = proposalNumber(p);
+    const B = brandInfo();
     const kv = (k, v) => (v ? `<div class="kv"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>` : "");
     const symptoms = (t.sintomas || []).filter(Boolean).join(", ");
     const desc = (t.descricao || "").trim();
@@ -419,6 +425,7 @@ body{margin:0;background:#e9ebee;font-family:Arial,Helvetica,sans-serif;font-siz
 .doc{width:210mm;max-width:100%;margin:14px auto;background:#fff;padding:12mm 14mm;box-shadow:0 1px 6px rgba(0,0,0,.18)}
 .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
 .brand{font-size:19pt;font-weight:700;letter-spacing:.08em;line-height:1.1}
+.brand img{display:block;max-height:18mm;max-width:62mm;object-fit:contain}
 .title{font-size:11pt;font-weight:700;letter-spacing:.1em;margin-top:4px}
 .meta{text-align:right;font-size:10pt;line-height:1.55}
 .meta b{font-weight:700}
@@ -452,7 +459,7 @@ td.sub-v{font-weight:700;border-bottom:0;padding-top:6px}
 <div class="bar"><span>Escolha “Salvar como PDF” ou uma impressora na janela de impressão.</span><button type="button" onclick="window.print()">Imprimir / Salvar PDF</button></div>
 <div class="doc">
   <div class="top">
-    <div><div class="brand">${esc(PROPOSAL_BRAND.name.toUpperCase())}</div><div class="title">PROPOSTA DE MANUTENÇÃO</div></div>
+    <div><div class="brand">${B.logo ? `<img src="${esc(B.logo)}" alt="${esc(B.name)}">` : esc(B.name.toUpperCase())}</div><div class="title">PROPOSTA DE MANUTENÇÃO</div></div>
     <div class="meta"><div><b>Proposta nº:</b> ${esc(number)}</div><div><b>Data:</b> ${esc(date)}</div></div>
   </div>
   <div class="cols">
@@ -469,7 +476,7 @@ td.sub-v{font-weight:700;border-bottom:0;padding-top:6px}
     <div class="total"><span>TOTAL DA PROPOSTA</span><span>${fmtBRL(p.total_cents)}</span></div>
   </div>
   ${(p.notes || "").trim() ? `<h2>Observações</h2><div class="notes">${esc(p.notes.trim())}</div>` : ""}
-  <div class="foot">${esc(PROPOSAL_BRAND.name.toUpperCase())}</div>
+  <div class="foot">${esc(B.name.toUpperCase())}</div>
 </div>
 <script>window.addEventListener("load",function(){setTimeout(function(){try{window.print()}catch(e){}},400)});<\/script>
 </body></html>`;
