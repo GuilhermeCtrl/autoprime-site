@@ -459,7 +459,7 @@ td.sub-v{font-weight:700;border-bottom:0;padding-top:6px}
 <div class="bar"><span>Escolha “Salvar como PDF” ou uma impressora na janela de impressão.</span><button type="button" onclick="window.print()">Imprimir / Salvar PDF</button></div>
 <div class="doc">
   <div class="top">
-    <div><div class="brand">${B.logo ? `<img src="${esc(B.logo)}" alt="${esc(B.name)}">` : esc(B.name.toUpperCase())}</div><div class="title">PROPOSTA DE MANUTENÇÃO</div></div>
+    <div><div class="brand">${B.logo ? `<img src="${esc(B.logo)}" alt="${esc(B.name)}" onerror="this.replaceWith(document.createTextNode(this.alt.toUpperCase()))">` : esc(B.name.toUpperCase())}</div><div class="title">PROPOSTA DE MANUTENÇÃO</div></div>
     <div class="meta"><div><b>Proposta nº:</b> ${esc(number)}</div><div><b>Data:</b> ${esc(date)}</div></div>
   </div>
   <div class="cols">
@@ -487,6 +487,7 @@ td.sub-v{font-weight:700;border-bottom:0;padding-top:6px}
     setBusy(true);
     try {
       if (!(await ensureSaved())) { if (win) win.close(); return; }
+      if (window.Branding && !window.Branding.current) { try { await window.Branding.load(); } catch (e) {} }
       if (!win) { setMsg("O navegador bloqueou a nova aba. Permita pop-ups para este site.", "err"); return; }
       win.document.open();
       win.document.write(buildPrintHtml());

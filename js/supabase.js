@@ -206,21 +206,37 @@ const CommunicationsAPI = {
 
 // Exposto globalmente para os demais scripts (site público e painel).
 const WorkshopAPI = {
-  /** Oficina do usuário logado (o RLS já filtra pela oficina dele). */
+  /** Oficina do usuário logado. Usa a função do banco (get_my_workshop);
+      se ela ainda não existir, cai para a leitura direta da tabela. */
   async getCurrent() {
     const client = getSupabaseClient();
     if (!client) return { data: null, error: { message: "Supabase não configurado." } };
+    const viaRpc = await client.rpc("get_my_workshop");
+    if (!viaRpc.error && viaRpc.data) return { data: viaRpc.data, error: null };
     const { data, error } = await client
       .from("workshops")
       .select("id, name, logo_url")
       .limit(1)
       .maybeSingle();
-    return { data, error };
+    if (data) return { data, error: null };
+    return { data: null, error: error || viaRpc.error || { message: "Oficina não encontrada para este usuário." } };
   },
 
+  /** Salva nome e/ou logo. fields: { name, logo_url? } */
   async update(id, fields) {
     const client = getSupabaseClient();
     if (!client) return { data: null, error: { message: "Supabase não configurado." } };
+    const args = { p_name: fields.name, p_logo_url: null, p_set_logo: false };
+    if (Object.prototype.hasOwnProperty.call(fields, "logo_url")) {
+      args.p_logo_url = fields.logo_url || null;
+      args.p_set_logo = true;
+    }
+    const viaRpc = await client.rpc("update_my_workshop", args);
+    if (!viaRpc.error) return { data: viaRpc.data, error: null };
+    const missing = /could not find|does not exist|PGRST202|schema cache/i.test(
+      (viaRpc.error.message || "") + " " + (viaRpc.error.code || ""));
+    if (!missing) return { data: null, error: viaRpc.error };
+    // Função ainda não criada no banco: tenta a tabela diretamente.
     const { data, error } = await client
       .from("workshops")
       .update(fields)
@@ -230,18 +246,17 @@ const WorkshopAPI = {
     return { data, error };
   },
 
-  /** Envia a logo e devolve a URL pública. */
+  /** Envia a logo (nome novo a cada envio: não precisa de upsert nem de remover a antiga). */
   async uploadLogo(workshopId, file) {
     const client = getSupabaseClient();
     if (!client) return { data: null, error: { message: "Supabase não configurado." } };
     const ext = { "image/png": "png", "image/webp": "webp" }[file.type] || "jpg";
     const bucket = client.storage.from("workshop-logos");
-    await bucket.remove([`${workshopId}/logo.png`, `${workshopId}/logo.jpg`, `${workshopId}/logo.webp`]);
-    const path = `${workshopId}/logo.${ext}`;
-    const { error } = await bucket.upload(path, file, { upsert: true, contentType: file.type });
+    const path = `${workshopId}/logo-${Date.now()}.${ext}`;
+    const { error } = await bucket.upload(path, file, { contentType: file.type, cacheControl: "31536000" });
     if (error) return { data: null, error };
     const { data } = bucket.getPublicUrl(path);
-    return { data: { url: `${data.publicUrl}?v=${Date.now()}` }, error: null };
+    return { data: { url: data.publicUrl }, error: null };
   },
 };
 

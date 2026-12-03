@@ -1,14 +1,9 @@
-Branding por oficina — arquivos prontos (gerados a partir do repositório autoprime-site, branch main)
+Branding por oficina — correção completa
 
-Copie estas pastas por cima do projeto (mesma estrutura), substituindo os arquivos:
-  css/dashboard.css
-  dashboard/index.html
-  dashboard/ticket.html
-  dashboard/configuracoes.html   (já está no repositório, igual)
-  js/branding.js                 (já está no repositório, igual)
-  js/dashboard.js
-  js/proposals.js                (proposta impressa agora usa logo/nome da oficina)
-  js/supabase.js                 (WorkshopAPI adicionada)
-  supabase/migration_003_branding.sql  -> rodar no SQL Editor do Supabase (UMA vez antes de testar)
-
-Depois: commit + push (ou publicar no Netlify) e abrir com Ctrl+Shift+R.
+1) Supabase -> SQL Editor: rode TODO o arquivo supabase/migration_004_branding_robusto.sql
+   (substitui a 003; pode rodar mais de uma vez).
+2) Copie estes arquivos por cima do projeto (mesma estrutura de pastas):
+     js/supabase.js  js/branding.js  js/proposals.js
+     dashboard/index.html  dashboard/ticket.html  dashboard/configuracoes.html
+3) Commit + push (NÃO suba .zip no repositório). Abra o painel com Ctrl+Shift+R.
+4) Configurações -> nome + logo -> Salvar. Gere uma proposta NOVA para imprimir.

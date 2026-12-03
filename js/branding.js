@@ -13,8 +13,14 @@ const Branding = (() => {
       state.workshop = { id: "demo", name: "AutoPrime Mecânica", logo_url: null, demo: true };
       return state.workshop;
     }
-    const { data } = await window.AutoPrimeDB.WorkshopAPI.getCurrent();
-    state.workshop = data || null;
+    try {
+      const { data, error } = await window.AutoPrimeDB.WorkshopAPI.getCurrent();
+      if (error) console.warn("Branding: não foi possível carregar a oficina —", error.message);
+      state.workshop = data || null;
+    } catch (e) {
+      console.warn("Branding: erro inesperado —", e);
+      state.workshop = null;
+    }
     return state.workshop;
   }
 
